@@ -120,7 +120,12 @@ class SettingsDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.addLayout(form)
-        self._text_export = TextExportSettings(settings.text_tape, entries)
+        self._session = settings.active_session
+        self._text_export = TextExportSettings(
+            settings.text_tape,
+            entries,
+            self._session.name if self._session else None,
+        )
         layout.addWidget(self._text_export)
         layout.addWidget(buttons)
 
@@ -133,6 +138,7 @@ class SettingsDialog(QDialog):
         )
         return Settings(
             decimal_places=self._precision_combo.currentData(),
+            active_session=self._session,
             theme=self._theme_combo.currentData(),
             max_history_entries=max_entries,
             text_tape=self._text_export.selected_format(),

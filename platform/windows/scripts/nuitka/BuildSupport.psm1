@@ -48,6 +48,20 @@ function Get-NuitkaArguments {
       "--product-version=$($Configuration.Version)", "--file-description=$($Configuration.Description)",
       "--company-name=$($Configuration.Company)", "--copyright=$($Configuration.Copyright)")
     if ($Commercial) { '--enable-plugin=data-hiding' }
+    if ($ConsoleMode -eq 'disable') {
+        $thumbprint = [Environment]::GetEnvironmentVariable('WINDOWS_CERTIFICATE_SHA1', 'User')
+        if (-not $thumbprint) { $thumbprint = $env:WINDOWS_CERTIFICATE_SHA1 }
+        if ($Commercial -and $thumbprint) {
+            $thumbprint = $thumbprint -replace '\s', ''
+            if ($thumbprint -notmatch '^[0-9a-fA-F]{40}$') {
+                throw 'WINDOWS_CERTIFICATE_SHA1 must be a 40-character certificate thumbprint.'
+            }
+            '--enable-plugin=signtool'
+            "--windows-certificate-sha1=$thumbprint"
+        } else {
+            Write-Warning 'Release executable is unsigned. Signing requires Nuitka Commercial and WINDOWS_CERTIFICATE_SHA1.'
+        }
+    }
 }
 
 function Show-PersistedData {

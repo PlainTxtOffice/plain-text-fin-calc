@@ -70,12 +70,14 @@ private struct HistoryRecord: Codable {
     let timestamp: String
     /// Written only for RPN entries, so algebraic entries keep their shape.
     let rpnInput: String?
+    let sessionID: UUID?
 
     private enum CodingKeys: String, CodingKey {
         case expression
         case result
         case timestamp
         case rpnInput = "rpn_input"
+        case sessionID = "session_id"
     }
 
     init(_ entry: HistoryEntry) {
@@ -84,6 +86,7 @@ private struct HistoryRecord: Codable {
         timestamp = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
             .format(entry.timestamp)
         rpnInput = Self.nonEmpty(entry.rpnInput)
+        sessionID = entry.sessionID
     }
 
     init(from decoder: Decoder) throws {
@@ -91,6 +94,7 @@ private struct HistoryRecord: Codable {
         expression = try container.decode(String.self, forKey: .expression)
         result = try container.decode(String.self, forKey: .result)
         timestamp = try container.decode(String.self, forKey: .timestamp)
+        sessionID = try? container.decode(UUID.self, forKey: .sessionID)
         // A missing, null, empty, or mistyped value means an algebraic
         // entry; it never makes the file unreadable.
         rpnInput = Self.nonEmpty(
@@ -104,6 +108,7 @@ private struct HistoryRecord: Codable {
             result: result,
             timestamp: try Self.parseTimestamp(timestamp),
             rpnInput: rpnInput,
+            sessionID: sessionID,
         )
     }
 

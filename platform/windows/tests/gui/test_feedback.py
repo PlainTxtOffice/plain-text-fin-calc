@@ -133,6 +133,8 @@ def test_help_menu_offers_feedback_before_about(monkeypatch) -> None:
     parts = build_menu_bar(
         window,
         MenuBarCallbacks(
+            start_session=lambda: None,
+            end_session=lambda: None,
             export_history=lambda: None,
             clear_history=lambda: None,
             open_settings=lambda: None,

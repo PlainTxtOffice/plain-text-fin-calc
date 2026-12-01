@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-11-23
-version: 6.5.0
+last_updated: 2026-12-01
+version: 6.7.0
 product_versions:
   windows: "0.1.0"
   ios: "1.0.0"
@@ -40,15 +40,17 @@ running record of their calculations, such as when checking figures or totals.
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow] -->
 
 Plain Text Fin Calc runs on three platforms. Each keeps its own saved history
-and settings; nothing is synchronized between them. The Android app is
-available on Google Play; the iOS app is in App Store review, and the Windows
-app is in development. Plain Text Fin Calc is open source under the MIT License.
+and settings; nothing is synchronized between them. The Android app was
+withdrawn from Google Play on 2026-12-01 and stays usable where it is already
+installed. The iOS app was not released, and the Windows app is in development,
+so no version can be downloaded at present. Plain Text Fin Calc is open source
+under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
 | Windows | Graphical window, terminal interface, and command line | 0.1.0 | In development |
-| iOS (iPhone and iPad) | Touch app | 1.0.0 | In App Store review |
-| Android | Touch app | 0.5.0 | Available on Google Play |
+| iOS (iPhone and iPad) | Touch app | 1.0.0 | Not released |
+| Android | Touch app | 0.5.0 | Withdrawn from Google Play on 2026-12-01 |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/app.py [select_interface] -->
 <!-- Verified from: platform/windows/pyproject.toml [project.version] -->
@@ -98,12 +100,12 @@ started without options and stores its data in a different folder; see
 
 #### Install on iOS and Android
 
-Install the Android app from
-[Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc).
-It requires Android 8.0 or later and requests no network or storage
-permissions.
+The Android app was withdrawn from Google Play on 2026-12-01 and is no longer
+offered to new users. If you installed it before then, you can still find it
+on Google Play with the same Google account. It requires Android 8.0 or later
+and requests no network or storage permissions.
 
-The iOS app is in App Store review and is not yet available to download.
+The iOS app was not released and is not available to download.
 
 On iOS, the app appears as **Fin Calc** on the Home Screen. On Android, it
 appears as **Plain Text Fin Calc** in the app launcher. Its identifier is
@@ -924,6 +926,29 @@ full-precision results, whatever the **Decimal places** setting.
 <!-- Verified from: platform/ios/FinCalc/Adapters/HistoryExport.swift [formatCSV] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/adapters/HistoryExport.kt [write] -->
 
+### Start a Named Session
+
+In the development builds for iOS, Android, and the Windows graphical window,
+choose **Start Session** and enter a name such as `Kitchen remodel`. The name
+appears at the top left of the calculator. The expression, RPN stack, and
+visible tape start empty. Earlier calculations stay in history, subject to
+your history limit. Reusing a name starts another fresh tape.
+
+| Platform | Start or end a session | Save the current tape as text |
+| --- | --- | --- |
+| iOS | **History** > **Start Session…** or **End Session** | **History** > **Export Text** |
+| Android | **⋮** > **Start Session…** or **End Session** | **⋮** > **Export Text** |
+| Windows graphical window | **File** > **Start Session...** or **End Session** | **File** > **Export History...**, then choose **Plain Text Tape (*.txt)** |
+
+The text file begins with the session name and includes only that session’s
+retained calculations. The active session survives closing and reopening the
+app. Choose **End Session** to return to the full tape. CSV export and **Clear
+History** apply to the entire saved history even during a session.
+
+<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [toolbarContent] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_start_session, RootWindow._on_export_history] -->
+
 ### Export History to CSV
 
 1. Choose the export command for your platform (see the table below).
@@ -1519,7 +1544,7 @@ Send bug reports and feature requests to
 | Platform | How to open feedback |
 | --- | --- |
 | Android | Choose **⋮** > **Send Feedback**. |
-| iOS (in App Store review) | Choose **More** > **Send Feedback**. |
+| iOS (not released) | Choose **More** > **Send Feedback**. |
 | Windows (in development) | In the graphical window, choose **Help** > **Send Feedback...**. The terminal interface and command line have no feedback screen. |
 
 See [Use Menu Commands](#use-menu-commands) for what the prepared email

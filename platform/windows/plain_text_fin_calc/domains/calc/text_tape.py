@@ -53,6 +53,7 @@ class TextTapeFormat:
 def format_text_tape(
     entries: Iterable[HistoryEntry],
     options: TextTapeFormat,
+    heading: str | None = None,
 ) -> str:
     """Render entries in tape order, preserving their full saved precision.
 
@@ -77,4 +78,6 @@ def format_text_tape(
         if entry.rpn_input:
             lines.append(f"RPN input: {entry.rpn_input}")
     lines.append("")
+    if heading:
+        lines = [heading, "", *lines]
     return "\n".join(lines)

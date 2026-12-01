@@ -2,6 +2,7 @@ package com.plaintxtoffice.fincalc
 
 import android.app.AlertDialog
 import androidx.core.net.toUri
+import androidx.core.widget.doAfterTextChanged
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -18,6 +19,10 @@ import com.plaintxtoffice.fincalc.ui.*
 
 /** Android lifecycle and document-picker boundary; calculations live in the domain. */
 class MainActivity : ComponentActivity() {
+    private lateinit var tapeTitle: TextView
+    private val exportText = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) model.export(uri, plainText = true)
+    }
     private lateinit var model: CalculatorModel
     private lateinit var calculator: CalculatorView
     private var shownTheme: String? = null
@@ -60,6 +65,7 @@ class MainActivity : ComponentActivity() {
         val settings = state.stored.settings
         // The keypad and display differ by input mode, so a mode change rebuilds the views like a theme change.
         if (shownTheme != settings.theme || shownMode != settings.inputMode) buildViews(settings.theme, settings.inputMode)
+        tapeTitle.text = state.stored.activeSession?.name ?: getString(R.string.app_name)
         calculator.render(state)
     }
 
@@ -69,7 +75,14 @@ class MainActivity : ComponentActivity() {
         val colors = ThemeColors.forName(this, theme)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(colors.background) }
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(TextView(this).apply { setText(R.string.app_name); textSize = 22f; setTextColor(colors.text) },
+        tapeTitle = TextView(this).apply {
+            textSize = 22f
+            setTextColor(colors.text)
+            gravity = Gravity.CENTER_VERTICAL
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        bar.addView(tapeTitle,
             LinearLayout.LayoutParams(0, dp(48), 1f))
         bar.addView(Button(this).apply {
             text = "⋮"; textSize = 24f; contentDescription = "More options"
@@ -91,10 +104,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun promptSessionName(context: ContextThemeWrapper) {
+        val input = EditText(context).apply {
+            setSingleLine()
+            hint = getString(R.string.session_name)
+        }
+        val dialog = AlertDialog.Builder(context).setTitle(R.string.start_session)
+            .setView(input).setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.start_session) { _, _ -> model.setTapeSession(input.text.toString()) }
+            .show()
+        val start = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        start.isEnabled = false
+        input.doAfterTextChanged { start.isEnabled = !it.isNullOrBlank() }
+    }
+
     private fun showMenu(anchor: Button) {
         if (!model.current.ready) return
         val context = ContextThemeWrapper(this, dialogTheme(shownTheme))
         PopupMenu(context, anchor).apply {
+            menu.add(R.string.start_session).setOnMenuItemClickListener { promptSessionName(context); true }
+            if (model.current.stored.activeSession != null) {
+                menu.add(R.string.end_session).setOnMenuItemClickListener { model.setTapeSession(null); true }
+            }
+            menu.add(R.string.export_text).setOnMenuItemClickListener { exportText.launch("tape.txt"); true }
             listOf("Settings", "Export History", "Clear History", "Send Feedback", "Privacy Policy", "About").forEach { menu.add(it) }
             setOnMenuItemClickListener { item ->
                 when (item.title) {

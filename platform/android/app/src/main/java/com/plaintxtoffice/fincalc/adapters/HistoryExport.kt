@@ -11,6 +11,14 @@ object HistoryExport {
     private fun cell(value: String): String = if (value.any { it in ",\"\n\r" })
         "\"${value.replace("\"", "\"\"")}\"" else value
 
+    fun writeText(state: StoredState, writer: Writer) {
+        state.activeSession?.let { writer.write("${it.name}\n\n") }
+        state.tapeEntries.forEach {
+            writer.write("${it.expression} = ${it.result}\n")
+            it.rpnInput?.let { keys -> writer.write("RPN input: $keys\n") }
+        }
+    }
+
     fun write(entries: List<HistoryEntry>, writer: Writer) {
         writer.write("timestamp,expression,result,rpn_input\n")
         entries.forEach {

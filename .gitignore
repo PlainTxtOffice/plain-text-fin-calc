@@ -73,3 +73,5 @@ platform/ios/dev-feedback/
 .idea/
 *.iml
 platform/ios/build/
+# App Store screenshots stay local; README screenshots already tracked here stay tracked.
+platform/ios/assets/store/

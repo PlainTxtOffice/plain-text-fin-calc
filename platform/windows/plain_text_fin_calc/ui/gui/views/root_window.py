@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -12,8 +13,11 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFileDialog,
+    QInputDialog,
+    QLabel,
     QMainWindow,
     QMessageBox,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -34,7 +38,11 @@ from plain_text_fin_calc.domains.calc.errors import EvaluationError
 from plain_text_fin_calc.domains.calc.evaluator import evaluate, result_text
 from plain_text_fin_calc.domains.calc.expression import ExpressionBuilder
 from plain_text_fin_calc.domains.calc.formatting import format_result
-from plain_text_fin_calc.domains.calc.history import History, HistoryEntry
+from plain_text_fin_calc.domains.calc.history import (
+    History,
+    HistoryEntry,
+    TapeSession,
+)
 from plain_text_fin_calc.domains.calc.rpn_stack import RpnStack
 from plain_text_fin_calc.ui.gui.dialogs.help_dialogs import (
     show_about,
@@ -99,6 +107,8 @@ class RootWindow(QMainWindow):
         self._menus = build_menu_bar(
             self,
             MenuBarCallbacks(
+                start_session=self._on_start_session,
+                end_session=lambda: self._set_session(None),
                 export_history=self._on_export_history,
                 clear_history=self._on_clear_history,
                 open_settings=self._on_open_settings,
@@ -114,6 +124,12 @@ class RootWindow(QMainWindow):
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
 
+        self._session_title = QLabel()
+        self._session_title.setTextFormat(Qt.TextFormat.PlainText)
+        self._session_title.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred
+        )
+        layout.addWidget(self._session_title)
         self._tape = TapeView()
         self._tape.result_clicked.connect(self._on_result_clicked)
         self._tape.clear_history_requested.connect(self._on_clear_history)
@@ -134,7 +150,7 @@ class RootWindow(QMainWindow):
 
         self._tape.set_decimal_places(self._settings.decimal_places)
         self._apply_theme_styles()
-        self._tape.load_entries(self._history.entries)
+        self._refresh_tape()
         self._apply_input_mode()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
@@ -191,9 +207,7 @@ class RootWindow(QMainWindow):
                 timestamp=datetime.now(tz=UTC),
                 rpn_input=step.record.rpn_input,
             )
-            self._history.append(entry)
-            self._tape.add_entry(entry)
-            self._persist_history()
+            self._record_entry(entry)
         self._rpn = step.stack
         self._refresh_display()
 
@@ -230,9 +244,7 @@ class RootWindow(QMainWindow):
             result=result_str,
             timestamp=datetime.now(tz=UTC),
         )
-        self._history.append(entry)
-        self._tape.add_entry(entry)
-        self._persist_history()
+        self._record_entry(entry)
 
         self._builder.clear()
         self._builder.insert_result(result_str)
@@ -276,6 +288,48 @@ class RootWindow(QMainWindow):
         self._builder.insert_result(result)
         self._display.clear_status()
         self._refresh_display()
+
+    def _on_start_session(self) -> None:
+        name, accepted = QInputDialog.getText(
+            self, "Start Session", "Session name"
+        )
+        if accepted:
+            try:
+                session = TapeSession.start(name)
+            except ValueError as err:
+                self.statusBar().showMessage(str(err))
+                return
+            self._set_session(session)
+
+    def _set_session(self, session: TapeSession | None) -> None:
+        settings = replace(self._settings, active_session=session)
+        try:
+            write_settings(settings, SETTINGS_FILE)
+        except OSError as err:
+            self.statusBar().showMessage(f"Saving session failed: {err}")
+            return
+        self._settings = settings
+        self._builder.clear()
+        self._rpn = RpnStack()
+        self._display.clear_status()
+        self._refresh_display()
+        self._refresh_tape()
+
+    def _refresh_tape(self) -> None:
+        session = self._settings.active_session
+        self._session_title.setText(session.name if session else "")
+        self._session_title.setToolTip(self._session_title.text())
+        self._session_title.setVisible(session is not None)
+        self._menus.end_session_action.setVisible(session is not None)
+        self._tape.clear_tape()
+        self._tape.load_entries(self._history.tape_entries(session))
+
+    def _record_entry(self, entry: HistoryEntry) -> None:
+        session = self._settings.active_session
+        entry.session_id = session.id if session else None
+        self._history.append(entry)
+        self._tape.add_entry(entry, self._history.max_entries)
+        self._persist_history()
 
     def _on_clear_history(self) -> None:
         answer = QMessageBox.question(
@@ -327,6 +381,7 @@ class RootWindow(QMainWindow):
                     self._history,
                     export_path,
                     self._settings.text_tape,
+                    self._settings.active_session,
                 )
             else:
                 write_history_csv(self._history, export_path)
@@ -340,7 +395,9 @@ class RootWindow(QMainWindow):
     def _on_open_settings(self) -> None:
         """Open the Settings dialog and apply changes on OK."""
         dialog = SettingsDialog(
-            self._settings, self, entries=self._history.entries
+            self._settings,
+            self,
+            entries=self._history.tape_entries(self._settings.active_session),
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -360,8 +417,7 @@ class RootWindow(QMainWindow):
 
         self._history.trim_to(new_settings.max_history_entries)
         self._tape.set_decimal_places(new_settings.decimal_places)
-        self._tape.clear_tape()
-        self._tape.load_entries(self._history.entries)
+        self._refresh_tape()
         self._persist_history()
 
         try:

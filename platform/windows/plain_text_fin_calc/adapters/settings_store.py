@@ -24,6 +24,7 @@ from plain_text_fin_calc.domains.calc.formatting import MAX_DECIMAL_PLACES
 from plain_text_fin_calc.domains.calc.history import (
     MAX_HISTORY_CAP,
     MIN_HISTORY_CAP,
+    TapeSession,
 )
 from plain_text_fin_calc.domains.calc.text_tape import (
     DATE_PATTERNS,
@@ -155,6 +156,21 @@ def _read_text_tape(raw: object) -> TextTapeFormat:
     )
 
 
+def _read_session(raw: object) -> TapeSession | None:
+    """Read optional session metadata from current or older settings."""
+    if isinstance(raw, dict):
+        session_id, name = raw.get("id"), raw.get("name")
+        if (
+            isinstance(session_id, str)
+            and session_id
+            and isinstance(name, str)
+            and name.strip()
+            and len(name.splitlines()) == 1
+        ):
+            return TapeSession(session_id, name.strip())
+    return None
+
+
 def load_settings(path: Path) -> Settings:
     """Load settings from a JSON file.
 
@@ -194,6 +210,7 @@ def load_settings(path: Path) -> Settings:
         max_history_entries=_read_history_cap(raw),
         text_tape=_read_text_tape(raw.get("text_tape")),
         input_mode=_read_input_mode(raw.get("input_mode")),
+        active_session=_read_session(raw.get("active_session")),
     )
 
 
@@ -210,6 +227,8 @@ def write_settings(settings: Settings, path: Path) -> None:
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = asdict(settings)
+    if settings.active_session is None:
+        raw.pop("active_session")
     try:
         path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
     except OSError:

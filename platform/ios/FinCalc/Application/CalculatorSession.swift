@@ -183,6 +183,7 @@ final class CalculatorSession {
             expression: builder.toDisplay(),
             result: resultText,
             timestamp: .now,
+            sessionID: settings.activeSession?.id,
         ))
         writeHistory()
 
@@ -258,6 +259,21 @@ final class CalculatorSession {
         updateDisplay()
     }
 
+    func setTapeSession(_ tape: TapeSession?) {
+        var updated = settings
+        updated.activeSession = tape
+        do {
+            try SettingsStore.writeSettings(updated, to: settingsURL)
+            settings = updated
+            builder.clear()
+            rpn = RpnStack()
+            statusText = ""
+            updateDisplay()
+        } catch {
+            statusText = "Session could not be saved"
+        }
+    }
+
     func clearHistory() {
         history.clearAll()
         writeHistory()
@@ -269,6 +285,8 @@ final class CalculatorSession {
     /// history is kept.
     func applySettings(_ newSettings: Settings) {
         let modeChanged = newSettings.inputMode != settings.inputMode
+        var newSettings = newSettings
+        newSettings.activeSession = settings.activeSession
         settings = newSettings
         if modeChanged {
             builder.clear()
@@ -305,6 +323,7 @@ final class CalculatorSession {
                     result: record.result,
                     timestamp: .now,
                     rpnInput: record.rpnInput,
+                    sessionID: settings.activeSession?.id,
                 ))
                 writeHistory()
             }

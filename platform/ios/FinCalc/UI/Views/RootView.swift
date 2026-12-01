@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct RootView: View {
     let session: CalculatorSession
 
+    @State private var namingSession = false
+    @State private var sessionName = ""
     @State private var isShowingSettings = false
     @State private var isConfirmingClear = false
     @State private var isChoosingFeedback = false
@@ -27,7 +29,7 @@ struct RootView: View {
         NavigationStack {
             GeometryReader { proxy in
                 let tape = TapeView(
-                    entries: session.history.entries,
+                    entries: session.history.entries(for: session.settings.activeSession),
                     inputMode: inputMode,
                     colors: colors,
                     formatResult: session.formatResult,
@@ -63,6 +65,14 @@ struct RootView: View {
                         )
                         .frame(height: proxy.size.height * 0.5)
                     }
+                }
+            }
+            .safeAreaInset(edge: .top, alignment: .leading) {
+                if let tape = session.settings.activeSession {
+                    Text(verbatim: tape.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
             .padding(.horizontal, 12)
@@ -110,6 +120,16 @@ struct RootView: View {
                     + "requests to\n\(Links.feedbackEmail)",
             )
         }
+        .alert("Start Session", isPresented: $namingSession) {
+            TextField("Session name", text: $sessionName)
+            Button("Cancel", role: .cancel) {}
+            Button("Start") {
+                if let tape = TapeSession(name: sessionName) {
+                    session.setTapeSession(tape)
+                }
+            }
+            .disabled(sessionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(settings: session.settings) { settings in
                 session.applySettings(settings)
@@ -153,6 +173,21 @@ struct RootView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Menu("History", systemImage: "clock.arrow.circlepath") {
+                Button("Start Session…", systemImage: "plus") {
+                    sessionName = ""
+                    namingSession = true
+                }
+                if session.settings.activeSession != nil {
+                    Button("End Session") { session.setTapeSession(nil) }
+                }
+                ShareLink(
+                    item: TapeText(text: HistoryExport.formatText(
+                        session.history, session: session.settings.activeSession,
+                    )),
+                    preview: SharePreview("Calculator tape"),
+                ) {
+                    Label("Export Text", systemImage: "doc.plaintext")
+                }
                 ShareLink(
                     item: HistoryCSV(
                         text: HistoryExport.formatCSV(session.history),
@@ -271,5 +306,14 @@ private struct HistoryCSV: Transferable {
             Data($0.text.utf8)
         }
         .suggestedFileName("history.csv")
+    }
+}
+
+private struct TapeText: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .plainText) { Data($0.text.utf8) }
+            .suggestedFileName("tape.txt")
     }
 }

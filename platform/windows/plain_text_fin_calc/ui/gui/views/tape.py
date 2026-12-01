@@ -73,9 +73,12 @@ class TapeView(QWidget):
         self._results: list[str] = []
         self._decimal_places: int | None = None
 
-    def add_entry(self, entry: HistoryEntry) -> None:
+    def add_entry(self, entry: HistoryEntry, cap: int | None = None) -> None:
         """Append a history entry to the tape and scroll to it."""
         self._append_item(entry)
+        if cap is not None and self._list.count() > cap:
+            self._list.takeItem(0)
+            self._results.pop(0)
         self._smooth_scroll_to_bottom()
 
     def load_entries(self, entries: list[HistoryEntry]) -> None:

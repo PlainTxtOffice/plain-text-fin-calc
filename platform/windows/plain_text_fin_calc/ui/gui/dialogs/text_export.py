@@ -36,9 +36,11 @@ class TextExportSettings(QGroupBox):
         self,
         options: TextTapeFormat,
         entries: Sequence[HistoryEntry],
+        heading: str | None = None,
     ) -> None:
         """Build the preview from the same entries and formatter as the file."""
         super().__init__("Plain text export (.txt)")
+        self._heading = heading
         self._entries = entries[:_PREVIEW_ENTRIES]
         self._dates = QCheckBox("Group by date")
         self._dates.setChecked(options.date_headings)
@@ -110,5 +112,5 @@ class TextExportSettings(QGroupBox):
         for control in (self._clock, self._seconds, self._offset):
             control.setEnabled(options.entry_times)
         self._preview.setPlainText(
-            format_text_tape(self._entries, options),
+            format_text_tape(self._entries, options, self._heading),
         )

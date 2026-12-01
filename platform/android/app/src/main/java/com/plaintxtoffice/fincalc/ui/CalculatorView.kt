@@ -97,8 +97,9 @@ class CalculatorView(
             fitYRegister()
         }
         status.text = state.status
-        empty.visibility = if (state.stored.history.isEmpty()) VISIBLE else GONE
-        tape.showHistory(state.stored.history, state.stored.settings.decimalPlaces)
+        val entries = state.stored.tapeEntries
+        empty.visibility = if (entries.isEmpty()) VISIBLE else GONE
+        tape.showHistory(entries, state.stored.settings.decimalPlaces)
     }
 
     /** Shrinks the Y line until its text fits the width; the measured width is that of the full size. */

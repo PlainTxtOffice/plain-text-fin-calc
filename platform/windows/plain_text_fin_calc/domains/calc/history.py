@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+from uuid import uuid4
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -11,6 +12,23 @@ if TYPE_CHECKING:
 DEFAULT_HISTORY_CAP = 1000
 MIN_HISTORY_CAP = 1
 MAX_HISTORY_CAP = 10_000
+
+
+@dataclass(frozen=True)
+class TapeSession:
+    """Identify one named tape independently of its display name."""
+
+    id: str
+    name: str
+
+    @classmethod
+    def start(cls, name: str) -> TapeSession:
+        """Start a distinct tape with a single-line heading."""
+        title = name.strip()
+        if not title or len(title.splitlines()) != 1:
+            msg = "Enter a single-line session name."
+            raise ValueError(msg)
+        return cls(str(uuid4()), title)
 
 
 @dataclass
@@ -36,6 +54,7 @@ class HistoryEntry:
     result: str
     timestamp: datetime
     rpn_input: str | None = None
+    session_id: str | None = None
 
 
 @dataclass
@@ -53,6 +72,14 @@ class History:
 
     entries: list[HistoryEntry] = field(default_factory=list)
     max_entries: int | None = None
+
+    def tape_entries(self, session: TapeSession | None) -> list[HistoryEntry]:
+        """Return the active tape, or the full history outside a session."""
+        if session is None:
+            return self.entries
+        return [
+            entry for entry in self.entries if entry.session_id == session.id
+        ]
 
     def append(self, entry: HistoryEntry) -> None:
         """Add a new entry, trimming the oldest if over the cap.

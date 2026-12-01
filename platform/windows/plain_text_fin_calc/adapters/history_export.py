@@ -10,7 +10,7 @@ from plain_text_fin_calc.domains.calc.text_tape import format_text_tape
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from plain_text_fin_calc.domains.calc.history import History
+    from plain_text_fin_calc.domains.calc.history import History, TapeSession
     from plain_text_fin_calc.domains.calc.text_tape import TextTapeFormat
 
 
@@ -41,11 +41,16 @@ def write_history_text(
     history: History,
     path: Path,
     options: TextTapeFormat,
+    session: TapeSession | None = None,
 ) -> None:
     """Save a UTF-8 tape with LF line endings in the chosen layout.
 
     RPN entries are followed by their ``RPN input:`` line.
     """
-    text = format_text_tape(history.entries, options)
+    text = format_text_tape(
+        history.tape_entries(session),
+        options,
+        session.name if session else None,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")

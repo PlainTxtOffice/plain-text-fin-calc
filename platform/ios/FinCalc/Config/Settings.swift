@@ -22,4 +22,5 @@ struct Settings: Equatable, Sendable {
     var maxHistoryEntries: Int? = History.defaultCap
     /// Algebraic entry or reverse Polish notation.
     var inputMode: InputMode = .algebraic
+    var activeSession: TapeSession? = nil
 }

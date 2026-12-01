@@ -16,6 +16,17 @@ class CalculatorSession(initial: StoredState, private val save: (StoredState) ->
     var status = ""
         private set
 
+    fun setTapeSession(name: String?) {
+        val active = name?.trim()?.let {
+            require(it.isNotEmpty() && it.lineSequence().count() == 1) { "Enter a session name" }
+            TapeSession(java.util.UUID.randomUUID().toString(), it)
+        }
+        commit(state.copy(activeSession = active))
+        builder.clear()
+        rpn = RpnStack()
+        status = ""
+    }
+
     fun press(key: String) {
         status = ""
         if (isRpn) return apply(rpn.press(if (key == "=") "enter" else key))
@@ -31,7 +42,7 @@ class CalculatorSession(initial: StoredState, private val save: (StoredState) ->
     private fun calculate() {
         if (builder.symbols().isEmpty()) return
         val result = plainResult(Evaluator.evaluate(builder.symbols()))
-        val entry = HistoryEntry(builder.display(), result, Instant.now())
+        val entry = HistoryEntry(builder.display(), result, Instant.now(), sessionId = state.activeSession?.id)
         commit(state.copy(history = trimHistory(state.history + entry, state.settings.maxHistoryEntries)))
         builder.clear()
         builder.insertResult(result)
@@ -42,7 +53,7 @@ class CalculatorSession(initial: StoredState, private val save: (StoredState) ->
     /** Save the tape line of a calculating key before the stack changes, so a failed save changes nothing. */
     private fun apply(step: RpnStep) {
         step.record?.let {
-            val entry = HistoryEntry(it.expression, it.result, Instant.now(), it.rpnInput)
+            val entry = HistoryEntry(it.expression, it.result, Instant.now(), it.rpnInput, state.activeSession?.id)
             commit(state.copy(history = trimHistory(state.history + entry, state.settings.maxHistoryEntries)))
         }
         rpn = step.stack

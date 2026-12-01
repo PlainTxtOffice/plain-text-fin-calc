@@ -18,12 +18,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _read_rpn_input(raw: object) -> str | None:
-    """Return saved RPN keys, or None for anything but a non-empty string.
-
-    A missing, null, empty, or wrongly typed value marks an algebraic entry;
-    it never invalidates the entry or the file.
-    """
+def _optional_text(raw: object) -> str | None:
+    """Read optional history metadata without invalidating an older entry."""
     return raw if isinstance(raw, str) and raw else None
 
 
@@ -43,7 +39,8 @@ def _load_entries(raw_entries: object) -> list[HistoryEntry]:
                 expression=entry["expression"],
                 result=entry["result"],
                 timestamp=datetime.fromisoformat(entry["timestamp"]),
-                rpn_input=_read_rpn_input(entry.get("rpn_input")),
+                rpn_input=_optional_text(entry.get("rpn_input")),
+                session_id=_optional_text(entry.get("session_id")),
             ),
         )
     return entries
@@ -100,6 +97,7 @@ def write_history(history: History, path: Path) -> None:
             "timestamp": entry.timestamp.isoformat(),
         }
         | ({"rpn_input": entry.rpn_input} if entry.rpn_input else {})
+        | ({"session_id": entry.session_id} if entry.session_id else {})
         for entry in history.entries
     ]
     try:

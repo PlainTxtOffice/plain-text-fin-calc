@@ -24,6 +24,15 @@ enum HistoryExport {
         }.joined()
     }
 
+    static func formatText(_ history: History, session: TapeSession?) -> String {
+        var lines = session.map { [$0.name, ""] } ?? []
+        for entry in history.entries(for: session) {
+            lines.append("\(entry.expression) = \(entry.result)")
+            if let keys = entry.rpnInput { lines.append("RPN input: \(keys)") }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
     private static func quoteField(_ field: String) -> String {
         guard field.contains(where: { ",\"\r\n".contains($0) }) else {
             return field

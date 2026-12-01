@@ -37,6 +37,8 @@ class MenuBarCallbacks:
 
     """
 
+    start_session: Callable[[], None]
+    end_session: Callable[[], None]
     export_history: Callable[[], None]
     clear_history: Callable[[], None]
     open_settings: Callable[[], None]
@@ -51,6 +53,7 @@ class MenuBarParts:
     file_menu: QMenu
     edit_menu: QMenu
     help_menu: QMenu
+    end_session_action: QAction
     export_history_action: QAction
     clear_history_action: QAction
     exit_action: QAction
@@ -66,6 +69,12 @@ def build_menu_bar(
 ) -> MenuBarParts:
     """Build File, Edit, and Help menus for the root window."""
     file_menu = window.menuBar().addMenu("&File")
+
+    file_menu.addAction("Start Session...", callbacks.start_session)
+    end_session_action = file_menu.addAction(
+        "End Session", callbacks.end_session
+    )
+    file_menu.addSeparator()
 
     export_history_action = QAction("Export History...", window)
     export_history_action.triggered.connect(callbacks.export_history)
@@ -109,6 +118,7 @@ def build_menu_bar(
         file_menu=file_menu,
         edit_menu=edit_menu,
         help_menu=help_menu,
+        end_session_action=end_session_action,
         export_history_action=export_history_action,
         clear_history_action=clear_history_action,
         exit_action=exit_action,

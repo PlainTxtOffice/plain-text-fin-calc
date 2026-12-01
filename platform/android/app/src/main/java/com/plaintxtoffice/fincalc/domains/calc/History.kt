@@ -8,7 +8,10 @@ import java.time.Instant
  */
 data class HistoryEntry(
     val expression: String, val result: String, val timestamp: Instant, val rpnInput: String? = null,
+    val sessionId: String? = null,
 )
+
+data class TapeSession(val id: String, val name: String)
 
 /** Retain the newest entries; null is unlimited and zero retains nothing. */
 fun trimHistory(entries: List<HistoryEntry>, cap: Int?): List<HistoryEntry> =

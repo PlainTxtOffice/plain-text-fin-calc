@@ -6,10 +6,18 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.plaintxtoffice.fincalc.config.Settings
 import com.plaintxtoffice.fincalc.domains.calc.HistoryEntry
+import com.plaintxtoffice.fincalc.domains.calc.TapeSession
 import java.time.Instant
 
 /** One persisted snapshot keeps settings and history consistent after failed writes. */
-data class StoredState(val history: List<HistoryEntry> = emptyList(), val settings: Settings = Settings())
+data class StoredState(
+    val history: List<HistoryEntry> = emptyList(),
+    val settings: Settings = Settings(),
+    val activeSession: TapeSession? = null,
+) {
+    val tapeEntries: List<HistoryEntry>
+        get() = activeSession?.let { tape -> history.filter { it.sessionId == tape.id } } ?: history
+}
 
 /** JSON conversion only; invalid preference fields fall back independently. */
 object StateCodec {
@@ -37,9 +45,14 @@ object StateCodec {
         val history = entries.map { entry ->
             val row = entry.asJsonObject
             HistoryEntry(string(row, "expression"), string(row, "result"),
-                Instant.parse(string(row, "timestamp")), optionalText(row.get("rpn_input")))
+                Instant.parse(string(row, "timestamp")), optionalText(row.get("rpn_input")), optionalText(row.get("session_id")))
         }
-        return StoredState(history, settings)
+        val active = root.get("active_session")?.takeIf { it.isJsonObject }?.asJsonObject?.let {
+            val id = optionalText(it.get("id"))
+            val name = optionalText(it.get("name"))
+            if (id == null || name.isNullOrBlank()) null else TapeSession(id, name)
+        }
+        return StoredState(history, settings, active)
     }
 
     /** Text that may be absent; a wrong type or empty text counts as absent instead of failing. */
@@ -68,10 +81,20 @@ object StateCodec {
                 addProperty("expression", entry.expression)
                 addProperty("result", entry.result)
                 addProperty("timestamp", entry.timestamp.toString())
+                entry.sessionId?.let { addProperty("session_id", it) }
                 // Algebraic entries stay as they were written before RPN mode existed.
                 if (!entry.rpnInput.isNullOrEmpty()) addProperty("rpn_input", entry.rpnInput)
             })
         }
-        return JsonObject().apply { add("settings", settings); add("history", rows) }.toString()
+        return JsonObject().apply {
+            add("settings", settings)
+            add("history", rows)
+            state.activeSession?.let { tape ->
+                add("active_session", JsonObject().apply {
+                    addProperty("id", tape.id)
+                    addProperty("name", tape.name)
+                })
+            }
+        }.toString()
     }
 }

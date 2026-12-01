@@ -67,6 +67,7 @@ class CalculatorModel(application: Application) : AndroidViewModel(application) 
 
     fun press(key: String) = submit { session.press(key) }
     fun reuse(entry: HistoryEntry) = submit { session.reuse(entry) }
+    fun setTapeSession(name: String?) = submit { session.setTapeSession(name) }
     fun clearHistory() = submit { session.clearHistory() }
     fun updateSettings(settings: Settings) = submit { session.updateSettings(settings) }
     fun restore(tokens: List<String>, pending: Boolean) = submit { session.restore(tokens, pending) }
@@ -74,11 +75,14 @@ class CalculatorModel(application: Application) : AndroidViewModel(application) 
         submit { session.restoreRpn(levels, entry, lift, keys) }
 
     /** Export reports its own outcome; the shared save message would wrongly mention history. */
-    fun export(uri: Uri) = queue.execute {
+    fun export(uri: Uri, plainText: Boolean = false) = queue.execute {
         try {
             val resolver = getApplication<Application>().contentResolver
             val stream = resolver.openOutputStream(uri, "wt") ?: throw IOException("Cannot open export")
-            stream.bufferedWriter(Charsets.UTF_8).use { HistoryExport.write(session.state.history, it) }
+            stream.bufferedWriter(Charsets.UTF_8).use { writer ->
+                if (plainText) HistoryExport.writeText(session.state, writer)
+                else HistoryExport.write(session.state.history, writer)
+            }
             publish("History exported.")
         } catch (error: Exception) {
             Log.e("FinCalc", "History export failed", error)

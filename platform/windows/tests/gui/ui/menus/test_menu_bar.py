@@ -23,6 +23,8 @@ def _build(calls: list[str]):
     parts = build_menu_bar(
         window,
         MenuBarCallbacks(
+            start_session=lambda: None,
+            end_session=lambda: None,
             export_history=lambda: calls.append("export"),
             clear_history=lambda: calls.append("clear"),
             open_settings=lambda: calls.append("settings"),

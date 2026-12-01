@@ -68,7 +68,7 @@ def test_menu_bar_exposes_file_edit_and_help_menus() -> None:
     }
 
     assert menu_labels == {"File", "Edit", "Help"}
-    assert action_labels == {"Export History...", "Clear History", "Exit"}
+    assert action_labels == {"Start Session...", "End Session", "Export History...", "Clear History", "Exit"}
 
 
 def test_export_history_action_writes_selected_csv(
@@ -416,4 +416,40 @@ def test_algebraic_window_drops_trailing_zeros_and_negative_zero(
         window._on_evaluate()
         assert window._display._expression_label.text() == expected
         assert window._history.entries[-1].result == expected
+    window.close()
+
+
+def test_named_session_export_after_restart(monkeypatch, tmp_path):
+    _app()
+    from plain_text_fin_calc.adapters.history_store import load_history
+
+    history_file = tmp_path / "history.json"
+    settings_file = tmp_path / "settings.json"
+    text_file = tmp_path / "tape.txt"
+    monkeypatch.setattr(root_window, "HISTORY_FILE", history_file)
+    monkeypatch.setattr(root_window, "SETTINGS_FILE", settings_file)
+    monkeypatch.setattr(root_window.QInputDialog, "getText", lambda *_: (" Job ", True))
+    monkeypatch.setattr(
+        root_window.QFileDialog, "getSaveFileName",
+        lambda *_: (str(text_file), "Plain Text Tape (*.txt)"),
+    )
+    window = root_window.RootWindow(_history_with_one_entry())
+    for number in ("2", "3"):
+        window._on_start_session()
+        assert window._tape._list.count() == 0
+        window._on_token(number)
+        window._on_evaluate()
+    window.close()
+
+    window = root_window.RootWindow(load_history(history_file), load_settings(settings_file))
+    assert window._session_title.text() == "Job"
+    assert window._tape._results == ["3"]
+    window._on_export_history()
+    text = text_file.read_text(encoding="utf-8")
+    assert text.startswith("Job\n\n")
+    assert "3 = 3" in text
+    assert "2 = 2" not in text
+    window._menus.end_session_action.trigger()
+    assert window._tape._results == ["2", "2", "3"]
+    assert load_settings(settings_file).active_session is None
     window.close()

@@ -38,4 +38,8 @@
     <string name="rpn_y_description_empty">Y register, empty</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>
+    <string name="start_session">Start Session…</string>
+    <string name="end_session">End Session</string>
+    <string name="session_name">Session name</string>
+    <string name="export_text">Export Text</string>
 </resources>

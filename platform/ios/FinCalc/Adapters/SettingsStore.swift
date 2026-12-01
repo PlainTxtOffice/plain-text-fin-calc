@@ -63,6 +63,7 @@ private struct SettingsRecord: Codable {
         case theme
         case maxHistoryEntries = "max_history_entries"
         case inputMode = "input_mode"
+        case activeSession = "active_session"
     }
 
     init(_ settings: Settings) {
@@ -88,6 +89,7 @@ private struct SettingsRecord: Codable {
             theme: theme ?? defaults.theme,
             maxHistoryEntries: Self.readHistoryCap(container),
             inputMode: inputMode ?? defaults.inputMode,
+            activeSession: try? container.decode(TapeSession.self, forKey: .activeSession),
         )
     }
 
@@ -99,6 +101,7 @@ private struct SettingsRecord: Codable {
             settings.maxHistoryEntries,
             forKey: .maxHistoryEntries,
         )
+        try container.encodeIfPresent(settings.activeSession, forKey: .activeSession)
         try container.encode(settings.inputMode.rawValue, forKey: .inputMode)
     }
 

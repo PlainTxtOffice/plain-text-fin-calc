@@ -1,5 +1,18 @@
 import Foundation
 
+/// Identifies a fresh tape even when two sessions use the same name.
+struct TapeSession: Codable, Equatable, Sendable {
+    let id: UUID
+    let name: String
+
+    init?(name: String) {
+        let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, !title.contains(where: \.isNewline) else { return nil }
+        self.id = UUID()
+        self.name = title
+    }
+}
+
 /// A single calculation record.
 struct HistoryEntry: Equatable, Sendable {
     /// The expression as entered (e.g. "12 + 3").
@@ -11,6 +24,7 @@ struct HistoryEntry: Equatable, Sendable {
     /// The RPN keystrokes that produced the entry (e.g. "12 ENTER 3 +");
     /// nil for an entry made in algebraic mode.
     var rpnInput: String? = nil
+    var sessionID: UUID? = nil
 }
 
 /// In-memory ordered list of calculation history entries.
@@ -26,6 +40,11 @@ struct History: Equatable, Sendable {
     init(entries: [HistoryEntry] = [], maxEntries: Int? = nil) {
         self.entries = entries
         self.maxEntries = maxEntries
+    }
+
+    func entries(for session: TapeSession?) -> [HistoryEntry] {
+        guard let session else { return entries }
+        return entries.filter { $0.sessionID == session.id }
     }
 
     /// Add a new entry, trimming the oldest if over the cap.
