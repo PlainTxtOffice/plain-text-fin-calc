@@ -1,4 +1,4 @@
-# Plain Text Fin Calc for Windows
+# PlainTextFinCalc for Windows
 
 This directory is the Python project root. It contains `pyproject.toml`, the
 `plain_text_fin_calc/` package, Windows tests, and the local `.venv/`

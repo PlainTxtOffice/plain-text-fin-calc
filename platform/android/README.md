@@ -1,4 +1,4 @@
-# Plain Text Fin Calc for Android
+# PlainTextFinCalc for Android
 
 Native Kotlin calculator with decimal arithmetic, reusable calculation history,
 light/dark themes, display precision settings, an optional RPN input mode, and
@@ -131,5 +131,5 @@ or through the
 
 ## License
 
-Plain Text Fin Calc is open source under the repository's
+PlainTextFinCalc is open source under the repository's
 [MIT License](../../LICENSE). Copyright 2026 Plain Text Office LLC.

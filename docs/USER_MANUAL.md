@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-07
-version: 6.9.0
+last_updated: 2026-12-08
+version: 6.9.1
 product_versions:
   windows: "0.1.0"
   ios: "1.0.0"
@@ -12,14 +12,14 @@ generated_from: "dev-docs/specs/USER_MANUAL_SPEC.instructions.md"
 
 ## Overview
 
-Plain Text Fin Calc is a calculator for exact decimal arithmetic. It adds,
+PlainTextFinCalc is a calculator for exact decimal arithmetic. It adds,
 subtracts, multiplies, divides, raises to powers, and takes base-10 logarithms
 using decimal numbers, so `0.1 + 0.2` gives `0.3` rather than a binary rounding
 error. Every successful calculation is saved to a scrolling list called the
 tape, which you can reuse, clear, and export as a CSV file. The Windows
 graphical app can also save the tape as plain text.
 
-Plain Text Fin Calc has an optional RPN (reverse Polish notation) input
+PlainTextFinCalc has an optional RPN (reverse Polish notation) input
 mode, in which numbers go onto a stack and each operator uses the last two
 numbers. RPN mode is in Android 0.5.0 and later and in iOS 1.0.0. The Windows
 app, itself in development, has it in the graphical window, the terminal
@@ -31,17 +31,17 @@ interface, and the command line. See
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/settings.py [Settings.input_mode, INPUT_MODES] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack, run_line] -->
 
-Plain Text Fin Calc is for anyone who wants predictable decimal results and a
+PlainTextFinCalc is for anyone who wants predictable decimal results and a
 running record of their calculations, such as when checking figures or totals.
 
 <!-- Verified from: platform/windows/pyproject.toml [project.description] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [evaluate] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow] -->
 
-Plain Text Fin Calc runs on three platforms. Each keeps its own saved history
+PlainTextFinCalc runs on three platforms. Each keeps its own saved history
 and settings; nothing is synchronized between them. The Android app is
 available on Google Play. The iOS app was not released, and the Windows app is
-in development. Plain Text Fin Calc is open source under the MIT License.
+in development. PlainTextFinCalc is open source under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ newer), and Typer (0.21 or newer) packages.
 
 <!-- Verified from: platform/windows/pyproject.toml [project.dependencies] -->
 
-### Install Plain Text Fin Calc
+### Install PlainTextFinCalc
 
 #### Install on Windows
 
@@ -114,9 +114,9 @@ it appears as **Plain Text Fin Calc** in the app launcher. Its identifier is
 <!-- Verified from: platform/android/app/src/main/res/values/strings.xml [app_name] -->
 <!-- Verified from: platform/android/app/src/main/AndroidManifest.xml -->
 
-### Set Up Plain Text Fin Calc for First Use
+### Set Up PlainTextFinCalc for First Use
 
-No setup is required. On first start, Plain Text Fin Calc uses its default
+No setup is required. On first start, PlainTextFinCalc uses its default
 settings: full precision, the Dark theme, and a limit of 1,000 saved history
 entries. The first calculation or settings change creates the data files. To
 change the defaults, see [Settings and Preferences](#settings-and-preferences).
@@ -128,7 +128,7 @@ change the defaults, see [Settings and Preferences](#settings-and-preferences).
 
 ## Starting the Program
 
-### Start Plain Text Fin Calc
+### Start PlainTextFinCalc
 
 #### Start on Windows
 
@@ -150,7 +150,7 @@ example `.venv/Scripts/fin-calc.exe --gui`.
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/app.py [select_interface] -->
 <!-- Verified from: platform/windows/pyproject.toml [project.scripts] -->
 
-When you start without an option, Plain Text Fin Calc shows this menu:
+When you start without an option, PlainTextFinCalc shows this menu:
 
 ```text
 Choose an interface:
@@ -185,7 +185,7 @@ instead shows
 hint `Example: 3 4 + or 100 log`, and the persistent prompt is
 `fin-calc rpn>`. See [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
-If the saved data folder cannot be used, Plain Text Fin Calc prints
+If the saved data folder cannot be used, PlainTextFinCalc prints
 `Unable to start calculator:` followed by the reason.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.__init__] -->
@@ -218,10 +218,10 @@ the status line shows
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [ScreenState, CalculatorModel.init] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
 
-### Quit Plain Text Fin Calc
+### Quit PlainTextFinCalc
 
 - **Windows graphical window**: choose **File** > **Exit**, or close the
-  window. Plain Text Fin Calc finishes saving history before it closes.
+  window. PlainTextFinCalc finishes saving history before it closes.
 - **Windows terminal interface**: press **Ctrl+Q**.
 - **Windows command line**: at `fin-calc>`, type `exit` or `quit`, press
   **Ctrl+C**, or end input (**Ctrl+Z**, then **Enter**). One-shot commands end
@@ -371,7 +371,7 @@ An unmatched parenthesis inside `log` shows
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Evaluator.kt [Parser] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/DecimalMath.kt [power] -->
 
-When you build an expression with keys, Plain Text Fin Calc ignores keys that do
+When you build an expression with keys, PlainTextFinCalc ignores keys that do
 not fit at that point and shows `Invalid input:` followed by the key. For
 example:
 
@@ -431,7 +431,7 @@ From `platform/windows/`:
 .venv/Scripts/python.exe -m plain_text_fin_calc.main calculate "0.1 + 0.2"
 ```
 
-Plain Text Fin Calc prints `0.3` and saves the calculation. Quote the
+PlainTextFinCalc prints `0.3` and saves the calculation. Quote the
 expression. If it starts with a minus sign, put `--` before it:
 
 ```powershell
@@ -725,7 +725,7 @@ For a single calculation, add `--rpn` to `calculate`. From
 .venv/Scripts/python.exe -m plain_text_fin_calc.main calculate --rpn "3 4 +"
 ```
 
-Plain Text Fin Calc prints `7`, the last number on the stack, rounded to
+PlainTextFinCalc prints `7`, the last number on the stack, rounded to
 **Decimal places**, and saves every calculation in the line. Each command
 starts with an empty stack. `calculate` reads RPN only with `--rpn`, and
 reads an expression without it, whatever **Input mode** is set to. A line
@@ -757,7 +757,7 @@ history; it does not change it.
 <!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/TapeView.kt [Rows.onBindViewHolder] -->
 
-Plain Text Fin Calc keeps up to the history limit set in
+PlainTextFinCalc keeps up to the history limit set in
 [Settings and Preferences](#settings-and-preferences) and removes the oldest
 calculations first when the limit is reached.
 
@@ -792,7 +792,7 @@ The Windows terminal interface and command line cannot clear history.
 
 ### Understand Precision and Limits
 
-Plain Text Fin Calc keeps 28 significant digits and rounds half to even. For
+PlainTextFinCalc keeps 28 significant digits and rounds half to even. For
 example, `1 / 3` gives `0.3333333333333333333333333333` on every platform. The
 **Decimal places** setting only rounds what you see; saved and reused results
 keep their full precision.
@@ -913,8 +913,8 @@ only with `--rpn`.
 
 ## Importing and Exporting
 
-You can export your saved history as a CSV file on every platform. Plain Text
-Fin Calc cannot import history or other files. Exports always contain
+You can export your saved history as a CSV file on every platform.
+PlainTextFinCalc cannot import history or other files. Exports always contain
 full-precision results, whatever the **Decimal places** setting.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_export.py [write_history_csv] -->
@@ -1102,7 +1102,7 @@ Run from `platform/windows/` as
 | `calculate EXPRESSION` | A quoted expression | Prints the result, rounded to **Decimal places**, and saves it to history. |
 | `calculate --rpn LINE` | A quoted RPN line, such as `"3 4 +"` | In development. Runs the line on an empty stack, prints the last number on the stack, rounded to **Decimal places**, and saves each calculation to history. See [Type RPN Lines on Windows](#type-rpn-lines-on-windows). |
 | `history` | None | Prints saved history without changing it. |
-| `--help` | None | Shows help for Plain Text Fin Calc or for the command it follows. |
+| `--help` | None | Shows help for PlainTextFinCalc or for the command it follows. |
 | `--` | Placed before an expression | Lets an expression start with a minus sign. |
 
 Use only one of `--gui`, `--tui`, and `--cli`, and do not combine `--gui` or
@@ -1247,7 +1247,7 @@ keys:
 
 In the Windows terminal interface, **Enter** calculates and saves the entry,
 **Esc** clears the entry field, and **Ctrl+Q** quits. The **±** key has no
-keyboard shortcut. Plain Text Fin Calc for Android has no keyboard shortcuts.
+keyboard shortcut. PlainTextFinCalc for Android has no keyboard shortcuts.
 
 In RPN mode on iOS (in development), **Return** is **ENTER**, **Esc** is
 **C**, and **Delete** is **⌫**. The digit, **.**, operator, and **L** keys
@@ -1282,7 +1282,7 @@ In the Windows terminal interface in RPN mode, **Enter** runs the line and
 
 ## Your Data Files
 
-Plain Text Fin Calc saves your history and settings automatically. Each platform
+PlainTextFinCalc saves your history and settings automatically. Each platform
 keeps its own files, and the location cannot be changed.
 
 ### Find Your Data Files
@@ -1313,9 +1313,9 @@ turned off for this app.
 | `exports/` | Suggested folder for CSV and plain text exports. |
 | `logs/` | Log files for troubleshooting. |
 
-These are inside a data folder that depends on how you run Plain Text Fin Calc:
+These are inside a data folder that depends on how you run PlainTextFinCalc:
 
-| How you run Plain Text Fin Calc | Data folder |
+| How you run PlainTextFinCalc | Data folder |
 | --- | --- |
 | From the project folder | `platform/windows/` |
 | Packaged program | `%LOCALAPPDATA%/fin-calc/` |
@@ -1334,11 +1334,11 @@ files.
 
 ### Edit the Windows Data Files
 
-You can edit the Windows data files in a text editor. Close every Plain Text Fin
-Calc window first, because Plain Text Fin Calc rewrites the files as you use it,
-and keep a copy in case of a mistake. If a file cannot be read, Plain Text Fin
-Calc starts with empty history or default settings and overwrites the file at
-the next save.
+You can edit the Windows data files in a text editor. Close every
+PlainTextFinCalc window first, because PlainTextFinCalc rewrites the files as
+you use it, and keep a copy in case of a mistake. If a file cannot be read,
+PlainTextFinCalc starts with empty history or default settings and overwrites
+the file at the next save.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_store.py [load_history, write_history] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/settings_store.py [load_settings, write_settings] -->
@@ -1392,15 +1392,15 @@ the next save.
 | `timestamp` | Yes | An ISO 8601 date and time. |
 | `rpn_input` | No | The keys of a calculation made in RPN mode (in development), such as `"3 ENTER 4 +"`. It is saved only for those calculations; leave it out for others. |
 
-If any entry is missing a required field or has an unreadable timestamp, Plain
-Text Fin Calc ignores the whole file and starts with empty history. An
+If any entry is missing a required field or has an unreadable timestamp,
+PlainTextFinCalc ignores the whole file and starts with empty history. An
 `rpn_input` value that is not text is ignored.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_store.py [_load_entries, _read_rpn_input, write_history] -->
 
 ### Find Windows Log Files
 
-Plain Text Fin Calc for Windows writes a log to the `logs/` folder in its data
+PlainTextFinCalc for Windows writes a log to the `logs/` folder in its data
 folder. The log file is named after the data folder, such as `windows.log` when
 running from the project folder. Each log file is limited to about 1 MB, and up
 to three older copies are kept. The iOS and Android apps do not create log files
@@ -1461,7 +1461,7 @@ you can open.
 
 ### Why does 0.1 + 0.2 give exactly 0.3?
 
-Plain Text Fin Calc calculates with decimal numbers rather than binary floating
+PlainTextFinCalc calculates with decimal numbers rather than binary floating
 point, so decimal fractions are exact.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [evaluate] -->
@@ -1562,8 +1562,8 @@ contains.
   clickable keypad.
 - **History entry**: one saved calculation, with its expression, result, and
   time.
-- **History limit**: the maximum number of calculations Plain Text Fin Calc
-  keeps.
+- **History limit**: the maximum number of calculations PlainTextFinCalc
+ keeps.
 - **RPN (reverse Polish notation)**: entering the numbers first and the
   operator after them, as in `3 ENTER 4 +`.
 - **Rounding half to even**: rounding a value exactly halfway between two
