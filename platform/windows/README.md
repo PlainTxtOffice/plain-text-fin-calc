@@ -69,7 +69,7 @@ tools installed, run these commands from `platform/windows/`.
 ./scripts/nuitka/onefile.ps1
 ```
 
-The script writes `build/onefile/Plain Text Fin Calc.exe`. Copy that file
+The script writes `build/onefile/PlainTextFinCalc.exe`. Copy that file
 to run the calculator on another Windows machine. On first use, the app
 creates `fin-calc-data/` beside the executable if the folder is writable.
 

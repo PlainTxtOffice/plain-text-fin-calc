@@ -25,7 +25,7 @@ fin-calc = "plain_text_fin_calc.main:main"
 
 [tool.plain_text_fin_calc]
 app-data-dir = "fin-calc"
-product-name = "Plain Text Fin Calc"
+product-name = "PlainTextFinCalc"
 company-name = "Plain Text Office LLC"
 copyright = "Copyright © 2026 Plain Text Office LLC"
 

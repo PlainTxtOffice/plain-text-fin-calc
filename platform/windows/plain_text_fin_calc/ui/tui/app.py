@@ -32,7 +32,7 @@ class CalculatorApp(App[None]):
     takes expressions, RPN mode takes lines of space-separated tokens.
     """
 
-    TITLE = "Plain Text Fin Calc"
+    TITLE = "PlainTextFinCalc"
     CSS = """
     #tape { height: 1fr; border: round $primary; }
     #result { height: auto; min-height: 3; padding: 1; }

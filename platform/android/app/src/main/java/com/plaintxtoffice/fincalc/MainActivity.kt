@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
                         .setMessage("Remove all saved calculations from this device?")
                         .setNegativeButton("Cancel", null)
                         .setPositiveButton("Clear") { _, _ -> model.clearHistory() }.show()
-                    "About" -> AlertDialog.Builder(context).setTitle("Plain Text Fin Calc ${BuildConfig.VERSION_NAME}")
+                    "About" -> AlertDialog.Builder(context).setTitle("PlainTextFinCalc ${BuildConfig.VERSION_NAME}")
                         .setMessage("Decimal calculator by Plain Text Office.\n\nTap a tape result to reuse its full precision. Use log ( … ) for base-10 logarithms.\n\nOpen source under the MIT License · Copyright 2026 Plain Text Office LLC")
                         .setPositiveButton("OK", null).show()
                 }

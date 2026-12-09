@@ -100,7 +100,7 @@ def run_repl(session: CalculatorSession) -> int:
     Invalid expressions and failed saves print an error and allow retrying.
     Normal exit, EOF, and Ctrl+C return status zero.
     """
-    typer.echo("Plain Text Fin Calc — type help for commands, exit to quit.")
+    typer.echo("PlainTextFinCalc — type help for commands, exit to quit.")
     try:
         _read_expressions(session)
     except (EOFError, KeyboardInterrupt):

@@ -38,8 +38,8 @@ def test_show_about_includes_name_and_version(monkeypatch):
     monkeypatch.setattr(help_dialogs.QMessageBox, "about", fake_about)
     help_dialogs.show_about(QWidget())
 
-    assert captured["title"] == "About Plain Text Fin Calc"
-    assert captured["text"].startswith("Plain Text Fin Calc ")
+    assert captured["title"] == "About PlainTextFinCalc"
+    assert captured["text"].startswith("PlainTextFinCalc ")
     assert help_dialogs.APP_VERSION in captured["text"]
 
 

@@ -92,7 +92,7 @@ class RootWindow(QMainWindow):
     ) -> None:
         """Initialize the main calculator window and wire up its views."""
         super().__init__(parent)
-        self.setWindowTitle("Plain Text Fin Calc")
+        self.setWindowTitle("PlainTextFinCalc")
         self.history_write_failed.connect(self._show_history_write_error)
         self.setMinimumSize(360, 560)
 

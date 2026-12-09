@@ -22,12 +22,12 @@ enum Feedback {
         systemVersion: String,
         device: String,
     ) -> String {
-        "\n\n---\nPlain Text Fin Calc \(version)\n\(systemName) \(systemVersion)\n\(device)"
+        "\n\n---\nPlainTextFinCalc \(version)\n\(systemName) \(systemVersion)\n\(device)"
     }
 
     /// Subject shared with the other Plain Text Office apps. The app has one
     /// feedback button, so it names no kind; the version is in the details.
-    static let subject = "Plain Text Fin Calc feedback (iOS)"
+    static let subject = "PlainTextFinCalc feedback (iOS)"
 
     /// A `mailto:` link that opens a draft addressed to support.
     static func emailURL(details: String) -> URL? {

@@ -13,7 +13,7 @@ const val CONTACT_URL = "https://plaintxtoffice.com/contact/"
 /** Bug reports and feature requests; the same support address as the Play listing. */
 const val FEEDBACK_EMAIL = "feedback@plaintxtoffice.com"
 /** Same subject format as the other PlainTxtOffice apps; the version goes in the body instead. */
-const val FEEDBACK_SUBJECT = "Plain Text Fin Calc feedback (Android)"
+const val FEEDBACK_SUBJECT = "PlainTextFinCalc feedback (Android)"
 
 /** Opens [uri] in a browser, or shows the address when no browser is installed. */
 fun Context.openLink(uri: Uri, title: String) {
@@ -26,7 +26,7 @@ fun Context.openLink(uri: Uri, title: String) {
 
 /** Lines under the writer's message that tell support which app, Android version, and device a report is about. */
 fun feedbackDetails(version: String, androidRelease: String, apiLevel: Int, manufacturer: String, model: String): String =
-    "\n\n---\nPlain Text Fin Calc $version\nAndroid $androidRelease (API $apiLevel)\n$manufacturer $model"
+    "\n\n---\nPlainTextFinCalc $version\nAndroid $androidRelease (API $apiLevel)\n$manufacturer $model"
 
 /** Asks how to send a bug report or feature request: an email draft or the website's contact form. */
 fun Context.sendFeedback(version: String) {

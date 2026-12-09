@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
     from PySide6.QtWidgets import QMainWindow, QMenu
 
-APP_NAME = "Plain Text Fin Calc"
+APP_NAME = "PlainTextFinCalc"
 DISTRIBUTION = "fin-calc"
 
 

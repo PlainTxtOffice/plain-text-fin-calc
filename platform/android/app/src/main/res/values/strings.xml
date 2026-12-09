@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Plain Text Fin Calc</string>
+    <string name="app_name">PlainTextFinCalc</string>
     <string name="history_empty">Results appear here.\nTap one to reuse it.</string>
     <string name="history_description">Calculation history. Tap a result to reuse it.</string>
     <string name="history_result">= %1$s</string>

@@ -156,4 +156,4 @@ def test_help_menu_offers_feedback_before_about(monkeypatch) -> None:
 
     parts.feedback_action.trigger()
 
-    assert shown == [(window, "Plain Text Fin Calc", "fin-calc")]
+    assert shown == [(window, "PlainTextFinCalc", "fin-calc")]

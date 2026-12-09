@@ -44,8 +44,8 @@ def show_about(parent: QWidget) -> None:
     """
     QMessageBox.about(
         parent,
-        "About Plain Text Fin Calc",
-        f"Plain Text Fin Calc {APP_VERSION}\n\n"
+        "About PlainTextFinCalc",
+        f"PlainTextFinCalc {APP_VERSION}\n\n"
         "A Decimal-based desktop calculator with a persistent tape.",
     )
 

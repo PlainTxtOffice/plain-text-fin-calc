@@ -47,7 +47,7 @@ class StorageTest {
     }
 
     @Test fun feedbackNamesAppAndroidAndDevice() {
-        assertEquals("\n\n---\nPlain Text Fin Calc 0.4.0\nAndroid 16 (API 36)\nGoogle Pixel 9",
+        assertEquals("\n\n---\nPlainTextFinCalc 0.4.0\nAndroid 16 (API 36)\nGoogle Pixel 9",
             com.plaintxtoffice.fincalc.ui.feedbackDetails("0.4.0", "16", 36, "Google", "Pixel 9"))
     }
 }

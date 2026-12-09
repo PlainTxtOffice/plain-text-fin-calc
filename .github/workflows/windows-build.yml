@@ -48,6 +48,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ github.event.repository.name }}-onefile-windows-x64
-          path: platform/windows/build/onefile/Plain Text Fin Calc.exe
+          path: platform/windows/build/onefile/PlainTextFinCalc.exe
           if-no-files-found: error
           retention-days: 30

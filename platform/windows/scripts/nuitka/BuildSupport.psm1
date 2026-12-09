@@ -91,7 +91,7 @@ function Show-PersistedData {
                 throw "Refusing to reset linked application data: $resolved"
             }
             try { Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop }
-            catch { throw "Cannot reset $resolved. Close running instances of Plain Text Fin Calc and retry. $_" }
+            catch { throw "Cannot reset $resolved. Close running instances of PlainTextFinCalc and retry. $_" }
         }
     }
 }

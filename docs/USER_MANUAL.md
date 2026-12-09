@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-08
-version: 6.9.1
+version: 6.9.2
 product_versions:
   windows: "0.1.0"
   ios: "1.0.0"
@@ -104,9 +104,9 @@ permissions.
 
 The iOS app was not released and is not available to download.
 
-On iOS, the app appears as **PlainTextFinCalc** on the Home Screen. On Android,
-it appears as **Plain Text Fin Calc** in the app launcher. Its identifier is
-`com.plaintxtoffice.fincalc` on both iOS and Android.
+The app appears as **PlainTextFinCalc** on the iOS Home Screen and in the
+Android app launcher. Its identifier is `com.plaintxtoffice.fincalc` on both
+iOS and Android.
 
 <!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [PRODUCT_BUNDLE_IDENTIFIER, INFOPLIST_KEY_CFBundleDisplayName] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [applicationId, minSdk] -->
@@ -170,9 +170,9 @@ of the keyboard, the menu is not shown; give an option or a command instead.
 
 What to expect on startup:
 
-- **Graphical window**: a window titled **Plain Text Fin Calc** opens with your
+- **Graphical window**: a window titled **PlainTextFinCalc** opens with your
   saved tape, an empty display, and the keypad.
-- **Terminal interface**: the screen shows a **Plain Text Fin Calc** header,
+- **Terminal interface**: the screen shows a **PlainTextFinCalc** header,
   your saved tape, the prompt `Enter an expression and press Enter.`, and an
   entry field with the hint `Example: 0.1 + 0.2 or log(100)`.
 - **Command line**: `--cli` opens a persistent `fin-calc>` prompt. Commands
@@ -200,8 +200,8 @@ options. It accepts the same options and commands.
 
 #### Start on iOS and Android
 
-Tap **PlainTextFinCalc** on the iOS Home Screen, or **Plain Text Fin Calc** in
-the Android app launcher. The calculator opens with your saved tape, the
+Tap **PlainTextFinCalc** on the iOS Home Screen or in the Android app
+launcher. The calculator opens with your saved tape, the
 display, and the keypad. On iOS, an empty tape shows `Calculations appear here`.
 On Android, it shows `Results appear here.` and `Tap one to reuse it.`
 
@@ -1202,8 +1202,8 @@ have the command.
 **Email** opens your email app with a message to
 `feedback@plaintxtoffice.com` (`support@plaintxtoffice.com` in Android 0.5.0
 and earlier and in iOS 1.0.0), or shows the address if no email app is
-available. The subject is `Plain Text Fin Calc feedback (Android)` or
-`Plain Text Fin Calc feedback (iOS)`. The message ends with the app version,
+available. The subject is `PlainTextFinCalc feedback (Android)` or
+`PlainTextFinCalc feedback (iOS)`. The message ends with the app version,
 iOS or Android version, and device model, which you can delete before sending.
 **Contact form** opens `https://plaintxtoffice.com/contact/` in a browser, or
 shows the address if no browser is available.
@@ -1211,8 +1211,8 @@ On Windows, **Help** > **Send Feedback...** opens a dialog with **Report a
 Bug**, **Request a Feature**, and **Open Contact Form**. **Report a Bug** and
 **Request a Feature** open your email app with a message to
 `feedback@plaintxtoffice.com`. The subject is
-`Plain Text Fin Calc bug report (Windows)` or
-`Plain Text Fin Calc feature request (Windows)`. The message ends with the app
+`PlainTextFinCalc bug report (Windows)` or
+`PlainTextFinCalc feature request (Windows)`. The message ends with the app
 version, Windows version and build, processor type, and Qt version, which you
 can delete before sending. **Open Contact Form** opens
 `https://plaintxtoffice.com/contact/` in your browser. If no email app or

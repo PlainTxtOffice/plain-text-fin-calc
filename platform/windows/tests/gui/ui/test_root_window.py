@@ -353,7 +353,7 @@ def test_window_title_uses_product_name():
     _app()
     window = root_window.RootWindow(History())
 
-    assert window.windowTitle() == "Plain Text Fin Calc"
+    assert window.windowTitle() == "PlainTextFinCalc"
 
 
 def test_clear_history_asks_before_clearing(monkeypatch, tmp_path):

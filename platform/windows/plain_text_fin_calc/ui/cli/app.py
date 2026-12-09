@@ -15,7 +15,7 @@ app = typer.Typer(
     pretty_exceptions_enable=False,
     rich_markup_mode=None,
     help=(
-        "Plain Text Fin Calc: Decimal arithmetic with shared calculation "
+        "PlainTextFinCalc: Decimal arithmetic with shared calculation "
         "history."
     ),
     epilog=(

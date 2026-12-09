@@ -14,7 +14,7 @@ $config = Get-BuildConfiguration $projectRoot $PythonExecutable $OutputDirectory
 $pythonPath = $config.Python
 Write-Host "Building $($config.Title): onefile"
 if ($UseCurrentDefaultPaths) {
-    throw 'Plain Text Fin Calc has no configurable default-path file. UseCurrentDefaultPaths is unsupported; live settings are never bundled.'
+    throw 'PlainTextFinCalc has no configurable default-path file. UseCurrentDefaultPaths is unsupported; live settings are never bundled.'
 }
 & $pythonPath -c 'import zstandard'
 if ($LASTEXITCODE -ne 0) {
