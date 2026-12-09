@@ -109,10 +109,10 @@ enum DecimalMath {
         }
 
         // ln(m) = 2 * atanh(z), z = (m - 1) / (m + 1).
-        let z = (mantissa - 1) / (mantissa + 1)
-        let zSquared = z * z
-        var zPower = z
-        var sum = z
+        let ratio = (mantissa - 1) / (mantissa + 1)
+        let zSquared = ratio * ratio
+        var zPower = ratio
+        var sum = ratio
         var denominator: Decimal = 1
         while !zPower.isZero {
             zPower *= zSquared

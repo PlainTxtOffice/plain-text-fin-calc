@@ -63,7 +63,10 @@ jobs:
           PROJECT_KIND: ${{ steps.project.outputs.kind }}
         run: |
           xcodebuild -version
-          xcodebuild "-$PROJECT_KIND" "$IOS_PROJECT" -scheme "$IOS_SCHEME" \
+          # The SwiftLint build tool plug-in cannot be trusted interactively on
+          # a runner, so skip Xcode's plug-in validation prompt.
+          xcodebuild -skipPackagePluginValidation \
+            "-$PROJECT_KIND" "$IOS_PROJECT" -scheme "$IOS_SCHEME" \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/derived-data CODE_SIGNING_ALLOWED=NO build
 

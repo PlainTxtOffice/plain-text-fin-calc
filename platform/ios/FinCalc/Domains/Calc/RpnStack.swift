@@ -228,9 +228,9 @@ struct RpnStack: Equatable, Sendable {
                 ? String(typed.dropFirst()) : "-" + typed
             return
         }
-        guard let x = levels.first else { return }
-        if x != "0" {
-            let negated = try Self.resultString(["-", x])
+        guard let xValue = levels.first else { return }
+        if xValue != "0" {
+            let negated = try Self.resultString(["-", xValue])
             levels[0] = Self.isZeroText(negated) ? "0" : negated
         }
         liftEnabled = true
@@ -239,8 +239,8 @@ struct RpnStack: Equatable, Sendable {
 
     private mutating func enter() throws {
         try terminate()
-        guard let x = levels.first else { throw Self.tooFewOperands }
-        push(x)
+        guard let xValue = levels.first else { throw Self.tooFewOperands }
+        push(xValue)
         liftEnabled = false
         logKey("ENTER")
     }
@@ -248,9 +248,9 @@ struct RpnStack: Equatable, Sendable {
     private mutating func applyOperator(_ op: String) throws -> RpnTapeRecord {
         try terminate()
         guard levels.count >= 2 else { throw Self.tooFewOperands }
-        let y = levels[1]
-        let x = levels[0]
-        let result = try Self.resultString([y, op, x])
+        let yValue = levels[1]
+        let xValue = levels[0]
+        let result = try Self.resultString([yValue, op, xValue])
         let wasFull = levels.count == Self.maxLevels
         let top = levels[levels.count - 1]
         levels.removeFirst(2)
@@ -259,17 +259,17 @@ struct RpnStack: Equatable, Sendable {
         if wasFull { levels.append(top) }
         liftEnabled = true
         logKey(op)
-        return takeRecord(expression: "\(y) \(op) \(x)", result: result)
+        return takeRecord(expression: "\(yValue) \(op) \(xValue)", result: result)
     }
 
     private mutating func applyLog() throws -> RpnTapeRecord {
         try terminate()
-        guard let x = levels.first else { throw Self.tooFewOperands }
-        let result = try Self.resultString(["log", "(", x, ")"])
+        guard let xValue = levels.first else { throw Self.tooFewOperands }
+        let result = try Self.resultString(["log", "(", xValue, ")"])
         levels[0] = result
         liftEnabled = true
         logKey("LOG")
-        return takeRecord(expression: "log ( \(x) )", result: result)
+        return takeRecord(expression: "log ( \(xValue) )", result: result)
     }
 
     private mutating func swapXY() throws {

@@ -68,9 +68,9 @@ struct DisplayView: View {
         guard let yRegister else {
             return status.isEmpty ? expression : "\(expression). \(status)"
         }
-        let x = expression.isEmpty ? "0" : expression
-        let y = yRegister.isEmpty ? "empty" : yRegister
-        let registers = "X \(x). Y \(y)."
+        let xText = expression.isEmpty ? "0" : expression
+        let yText = yRegister.isEmpty ? "empty" : yRegister
+        let registers = "X \(xText). Y \(yText)."
         return status.isEmpty ? registers : "\(registers) \(status)"
     }
 }

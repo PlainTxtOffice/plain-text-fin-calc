@@ -75,3 +75,9 @@ platform/ios/dev-feedback/
 platform/ios/build/
 # App Store screenshots stay local; README screenshots already tracked here stay tracked.
 platform/ios/assets/store/
+
+# Track only the top-level index for each converted PDF.
+!/.agents/pdf2project/
+/.agents/pdf2project/**
+!/.agents/pdf2project/*/
+!/.agents/pdf2project/*/index.md

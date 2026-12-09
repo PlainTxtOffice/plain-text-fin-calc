@@ -3,8 +3,9 @@ import UIKit
 
 /// Web and email destinations shared with the Android app.
 enum Links {
+    /// The app's own privacy policy page.
     static let privacyPolicy = URL(
-        string: "https://plaintxtoffice.com/privacy-policy/",
+        string: "https://plaintxtoffice.com/apps/plain-text-fin-calc/privacy/",
     )!
     static let contact = URL(string: "https://plaintxtoffice.com/contact/")!
     /// Bug reports and feature requests.

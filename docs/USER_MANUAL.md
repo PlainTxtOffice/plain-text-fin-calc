@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-12-01
-version: 6.7.0
+last_updated: 2026-12-07
+version: 6.9.0
 product_versions:
   windows: "0.1.0"
   ios: "1.0.0"
@@ -21,9 +21,8 @@ graphical app can also save the tape as plain text.
 
 Plain Text Fin Calc has an optional RPN (reverse Polish notation) input
 mode, in which numbers go onto a stack and each operator uses the last two
-numbers. RPN mode is in Android 0.5.0 and later. It is in development on iOS,
-where it is not in 1.0.0 and arrives in a later version, and the Windows app,
-itself in development, has it in the graphical window, the terminal
+numbers. RPN mode is in Android 0.5.0 and later and in iOS 1.0.0. The Windows
+app, itself in development, has it in the graphical window, the terminal
 interface, and the command line. See
 [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
@@ -40,17 +39,15 @@ running record of their calculations, such as when checking figures or totals.
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow] -->
 
 Plain Text Fin Calc runs on three platforms. Each keeps its own saved history
-and settings; nothing is synchronized between them. The Android app was
-withdrawn from Google Play on 2026-12-01 and stays usable where it is already
-installed. The iOS app was not released, and the Windows app is in development,
-so no version can be downloaded at present. Plain Text Fin Calc is open source
-under the MIT License.
+and settings; nothing is synchronized between them. The Android app is
+available on Google Play. The iOS app was not released, and the Windows app is
+in development. Plain Text Fin Calc is open source under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
 | Windows | Graphical window, terminal interface, and command line | 0.1.0 | In development |
 | iOS (iPhone and iPad) | Touch app | 1.0.0 | Not released |
-| Android | Touch app | 0.5.0 | Withdrawn from Google Play on 2026-12-01 |
+| Android | Touch app | 0.5.0 | Available on Google Play |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/app.py [select_interface] -->
 <!-- Verified from: platform/windows/pyproject.toml [project.version] -->
@@ -58,7 +55,7 @@ under the MIT License.
 <!-- Verified from: platform/ios/FinCalc/Config/PathHandler.swift [PathHandler] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [versionName] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel] -->
-<!-- Verified from: plaintxtoffice_manager/dev-docs/APPS.md [Store Status]; dev-docs/OPEN_ITEMS.md -->
+<!-- Verified from: the public Google Play page for com.plaintxtoffice.fincalc, checked 2026-12-06; dev-docs/OPEN_ITEMS.md -->
 
 ## Installation and Setup
 
@@ -100,20 +97,20 @@ started without options and stores its data in a different folder; see
 
 #### Install on iOS and Android
 
-The Android app was withdrawn from Google Play on 2026-12-01 and is no longer
-offered to new users. If you installed it before then, you can still find it
-on Google Play with the same Google account. It requires Android 8.0 or later
-and requests no network or storage permissions.
+Install the Android app from
+[Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc).
+It requires Android 8.0 or later and requests no network or storage
+permissions.
 
 The iOS app was not released and is not available to download.
 
-On iOS, the app appears as **Fin Calc** on the Home Screen. On Android, it
-appears as **Plain Text Fin Calc** in the app launcher. Its identifier is
+On iOS, the app appears as **PlainTextFinCalc** on the Home Screen. On Android,
+it appears as **Plain Text Fin Calc** in the app launcher. Its identifier is
 `com.plaintxtoffice.fincalc` on both iOS and Android.
 
 <!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [PRODUCT_BUNDLE_IDENTIFIER, INFOPLIST_KEY_CFBundleDisplayName] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [applicationId, minSdk] -->
-<!-- Verified from: plaintxtoffice_manager/dev-docs/APPS.md [Store Status] -->
+<!-- Verified from: the public Google Play page for com.plaintxtoffice.fincalc, checked 2026-12-06 -->
 <!-- Verified from: platform/android/app/src/main/res/values/strings.xml [app_name] -->
 <!-- Verified from: platform/android/app/src/main/AndroidManifest.xml -->
 
@@ -203,11 +200,10 @@ options. It accepts the same options and commands.
 
 #### Start on iOS and Android
 
-Tap **Fin Calc** on the iOS Home Screen, or **Plain Text Fin Calc** in the
-Android app launcher. The calculator opens with your saved tape, the display,
-and the keypad. On iOS, an empty tape shows `Calculations appear here`. On
-Android, it shows
-`Results appear here.` and `Tap one to reuse it.`
+Tap **PlainTextFinCalc** on the iOS Home Screen, or **Plain Text Fin Calc** in
+the Android app launcher. The calculator opens with your saved tape, the
+display, and the keypad. On iOS, an empty tape shows `Calculations appear here`.
+On Android, it shows `Results appear here.` and `Tap one to reuse it.`
 
 On Android, the status line shows `Loading…` while saved data loads, and the
 **⋮** menu does not open until it finishes. If the saved data cannot be read,
@@ -526,8 +522,7 @@ In RPN mode, a reused result goes onto the stack; see
 RPN (reverse Polish notation) is an optional way to enter calculations.
 Instead of entering an expression and **=**, you put numbers onto a stack,
 and each operator uses the last two numbers. RPN mode is in Android 0.5.0
-and later. It is in development on iOS, where it is not in 1.0.0 and arrives
-in a later version, and the Windows app, itself in development, has it in
+and later and in iOS 1.0.0. The Windows app, itself in development, has it in
 every interface.
 
 To turn it on, open the settings, set **Input mode** to

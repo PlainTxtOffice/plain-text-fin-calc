@@ -1,11 +1,11 @@
-<!-- last_updated: 2026-12-01 -->
+<!-- last_updated: 2026-12-08 -->
 <!-- Authoring guidance: dev-docs/specs/README_SPEC.instructions.md -->
 <!-- rumdl-disable MD033 MD041 -->
 <p align="center">
-  <img src="assets/icons/icon-github-readme.svg" alt="Plain Text Fin Calc app icon" width="96">
+  <img src="assets/icons/icon-github-readme.svg" alt="PlainTextFinCalc app icon" width="96">
 </p>
 
-<h1 align="center">Plain Text Fin Calc</h1>
+<h1 align="center">PlainTextFinCalc</h1>
 
 <p align="center">
   A decimal calculator for everyday figures and financial calculations, with a saved calculation tape.
@@ -13,10 +13,13 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="License: MIT"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc"><img src="https://img.shields.io/badge/platform-Android-3DDC84" alt="Platform: Android, on Google Play"></a>
 </p>
 
 <p align="center">
-  <a href="docs/USER_MANUAL.md">User manual</a>
+  <a href="#download">Download</a> ·
+  <a href="docs/USER_MANUAL.md">User manual</a> ·
+  <a href="https://plaintxtoffice.com/apps/plain-text-fin-calc/">Website</a>
 </p>
 <!-- rumdl-enable MD033 MD041 -->
 
@@ -24,55 +27,51 @@
 
 ## About
 
-Plain Text Fin Calc helps you check figures, review how you reached a total, and
-reuse earlier results without retyping them. The Android app was withdrawn from
-Google Play on 2026-12-01 and stays usable where it is already installed. The
-iPhone and iPad app was never released, and the Windows app is in development,
-so no download is provided. Your calculation history and settings stay on each
-device between sessions; they do not sync across devices. Plain Text Fin Calc is
-open source under the MIT License.
+PlainTextFinCalc helps you check figures, review how you reached a total, and
+reuse earlier results without retyping them. Your calculation history and
+settings stay on each device between sessions; they do not sync across devices.
+PlainTextFinCalc is open source under the MIT License.
 
 ## Features
 
 - Calculate with decimals, parentheses, powers, and base-10 logarithms. Decimal
   arithmetic gives `0.1 + 0.2 = 0.3`.
 - Review saved calculations and reuse their full-precision results in the
-  graphical apps: on Android, and on iPhone and iPad (not released) and
-  Windows (in development).
+  graphical apps: on Android, on iPhone and iPad, and on Windows.
 - Export the calculation tape as CSV from the Android app. The iPhone and iPad
-  app (not released) and the Windows graphical app (in development)
+  app and the Windows graphical app
   also export CSV, and the Windows graphical app can save a plain text tape
   with your choice of time zone, date and time formats, seconds, and UTC
   offsets.
 - Choose light or dark appearance and full precision or 0–6 displayed decimal
   places. Display rounding leaves saved results unchanged.
 - Use an optional RPN (reverse Polish notation) input mode in the Android app
-  (version 0.5.0 and later); it is in development for iPhone, iPad, and
-  Windows. RPN mode has a four-level stack and **ENTER**, **x↔y**, and
-  **DROP** keys. Results
+  (version 0.5.0 and later), the iPhone and iPad app, and the Windows app. RPN
+  mode has a four-level stack and **ENTER**, **x↔y**, and **DROP** keys. Results
   match algebraic entry, each calculation goes on the tape as its equivalent
-  expression, and CSV exports add the keys pressed in an `rpn_input` column.
-  On Windows, the terminal interface and command line take RPN as typed lines
-  such as `3 4 +`, and the plain text tape lists the keys on an `RPN input:`
-  line under each RPN calculation.
+  expression, and CSV exports add the keys pressed in an `rpn_input` column. On
+  Windows, the terminal interface and command line take RPN as typed lines such
+  as `3 4 +`, and the plain text tape lists the keys on an `RPN input:` line
+  under each RPN calculation.
 - Use a graphical window, a terminal interface, or a command-line calculator on
-  Windows (in development).
+  Windows.
 - Send a bug report or feature request from the Android app with
-  **Send Feedback**, from the iPhone and iPad app (not released) with
-  **Send Feedback**, or from the Windows app (in development) with **Help** >
+  **Send Feedback**, from the iPhone and iPad app with
+  **Send Feedback**, or from the Windows app with **Help** >
   **Send Feedback...**.
 
 ## What's New
 
-Plain Text Fin Calc is the new name for Fin Calc. Compared with Fin Calc 0.3.1
+PlainTextFinCalc is the new name for Fin Calc. Compared with Fin Calc 0.3.1
 on Google Play:
 
 - The source code is open under the MIT License.
-- Android: the same calculator and saved tape, now named Plain Text Fin Calc.
-- iPhone and iPad (not released): a new app with the same decimal
-  calculator, a saved tape, CSV export through the share sheet, and
-  **Copy Result** on any saved calculation.
-- Windows (in development): save the tape as plain text, choosing the time
+- Android: the same calculator and saved tape, now named PlainTextFinCalc.
+- iPhone and iPad: a new app with the same decimal
+  calculator, a saved tape, the optional RPN input mode, named sessions, CSV
+  and plain text export through the share sheet, and **Copy Result** on any
+  saved calculation.
+- Windows: save the tape as plain text, choosing the time
   zone, date and time formats, whether to show seconds, and UTC offsets.
 
 ## App Screenshot
@@ -82,19 +81,19 @@ on Google Play:
 <!-- rumdl-disable MD033 -->
 <a href="platform/windows/assets/screenshots/windows-calculator.png">
   <img src="platform/windows/assets/screenshots/windows-calculator.png"
-       alt="Plain Text Fin Calc for Windows, showing saved calculations and a numeric keypad"
+       alt="PlainTextFinCalc for Windows, showing saved calculations and a numeric keypad"
        width="440">
 </a>
 <!-- rumdl-enable MD033 -->
 
-Windows graphical app; the download below is for Android.
+Windows graphical app.
 
 ### Android
 
 <!-- rumdl-disable MD033 -->
 <a href="platform/android/assets/screenshots/android-calculator.png">
   <img src="platform/android/assets/screenshots/android-calculator.png"
-       alt="Plain Text Fin Calc for Android in the light theme, showing saved calculations"
+       alt="PlainTextFinCalc for Android in the light theme, showing saved calculations"
        width="280">
 </a>
 <!-- rumdl-enable MD033 -->
@@ -102,6 +101,12 @@ Windows graphical app; the download below is for Android.
 Calculator view from an earlier Android release, under the app's former name.
 
 <!-- Add an actual iOS capture when one is available. -->
+
+## Download
+
+| Platform | Download | Notes |
+| --- | --- | --- |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc) | Version 0.5.0 |
 
 ## User Manual
 
@@ -114,10 +119,10 @@ Bug reports and feature requests are welcome. Email
 [feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com) or use the
 [contact form](https://plaintxtoffice.com/contact/) on plaintxtoffice.com. In
 the Android app, choose **Send Feedback** in the **⋮** menu. The iPhone and iPad
-app, which was not released, has it in the **More** menu, and the Windows app,
-in development, has **Help** > **Send Feedback...**.
+app has it in the **More** menu, and the Windows app has **Help** >
+**Send Feedback...**.
 
 ## License
 
-Plain Text Fin Calc is open source under the [MIT License](LICENSE). Copyright
+PlainTextFinCalc is open source under the [MIT License](LICENSE). Copyright
 2026 Plain Text Office LLC.

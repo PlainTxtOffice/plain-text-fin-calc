@@ -78,10 +78,11 @@ struct RootView: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
             .background(colors.window)
-            .navigationTitle("Plain Text Fin Calc")
+            .navigationTitle("PlainTextFinCalc")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(colors.window, for: .navigationBar)
             .toolbar { toolbarContent }
+            .testFlightFeedbackButton { isChoosingFeedback = true }
         }
         .preferredColorScheme(colors.colorScheme)
         .tint(colors.highlight)
@@ -192,7 +193,7 @@ struct RootView: View {
                     item: HistoryCSV(
                         text: HistoryExport.formatCSV(session.history),
                     ),
-                    preview: SharePreview("Plain Text Fin Calc history"),
+                    preview: SharePreview("PlainTextFinCalc history"),
                 ) {
                     Label("Export CSV", systemImage: "square.and.arrow.up")
                 }
