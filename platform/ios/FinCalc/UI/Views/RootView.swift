@@ -28,44 +28,7 @@ struct RootView: View {
         let inputMode = session.settings.inputMode
         NavigationStack {
             GeometryReader { proxy in
-                let tape = TapeView(
-                    entries: session.history.entries(for: session.settings.activeSession),
-                    inputMode: inputMode,
-                    colors: colors,
-                    formatResult: session.formatResult,
-                    onSelect: session.insertResult,
-                )
-                let display = DisplayView(
-                    expression: session.displayText,
-                    yRegister: session.isRPN ? session.rpnYText : nil,
-                    status: session.statusText,
-                    colors: colors,
-                )
-                if proxy.size.width > proxy.size.height {
-                    // Landscape: tape on the left, display and keypad right.
-                    HStack(spacing: 10) {
-                        tape.frame(width: (proxy.size.width - 10) / 2.3)
-                        VStack(spacing: 10) {
-                            display
-                            KeypadView(
-                                inputMode: inputMode,
-                                colors: colors,
-                                onKey: press,
-                            )
-                        }
-                    }
-                } else {
-                    VStack(spacing: 10) {
-                        tape
-                        display
-                        KeypadView(
-                            inputMode: inputMode,
-                            colors: colors,
-                            onKey: press,
-                        )
-                        .frame(height: proxy.size.height * 0.5)
-                    }
-                }
+                layout(size: proxy.size, colors: colors, inputMode: inputMode)
             }
             .safeAreaInset(edge: .top, alignment: .leading) {
                 if let tape = session.settings.activeSession {
@@ -168,6 +131,53 @@ struct RootView: View {
         .onChange(of: session.settings.inputMode) {
             store(session.savedInput)
         }
+    }
+
+    // The layout is split into small typed pieces because one large
+    // expression in `body` timed out the compiler's type checker.
+    @ViewBuilder
+    private func layout(size: CGSize, colors: ThemeColors, inputMode: InputMode) -> some View {
+        if size.width > size.height {
+            // Landscape: tape on the left, display and keypad right.
+            HStack(spacing: 10) {
+                tape(colors: colors, inputMode: inputMode)
+                    .frame(width: (size.width - 10) / 2.3)
+                VStack(spacing: 10) {
+                    display(colors: colors)
+                    keypad(colors: colors, inputMode: inputMode)
+                }
+            }
+        } else {
+            VStack(spacing: 10) {
+                tape(colors: colors, inputMode: inputMode)
+                display(colors: colors)
+                keypad(colors: colors, inputMode: inputMode)
+                    .frame(height: size.height * 0.5)
+            }
+        }
+    }
+
+    private func tape(colors: ThemeColors, inputMode: InputMode) -> TapeView {
+        TapeView(
+            entries: session.history.entries(for: session.settings.activeSession),
+            inputMode: inputMode,
+            colors: colors,
+            formatResult: session.formatResult,
+            onSelect: session.insertResult,
+        )
+    }
+
+    private func display(colors: ThemeColors) -> DisplayView {
+        DisplayView(
+            expression: session.displayText,
+            yRegister: session.isRPN ? session.rpnYText : nil,
+            status: session.statusText,
+            colors: colors,
+        )
+    }
+
+    private func keypad(colors: ThemeColors, inputMode: InputMode) -> KeypadView {
+        KeypadView(inputMode: inputMode, colors: colors, onKey: press)
     }
 
     @ToolbarContentBuilder
