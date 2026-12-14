@@ -16,6 +16,8 @@ import XCTest
 final class StoreScreenshotsUITests: XCTestCase {
     private static let rpnChoice = "RPN (reverse Polish notation)"
     private let app = XCUIApplication()
+    /// The appearance to put back if the test stops before its end.
+    private var themeToRestore: String?
 
     override func setUp() async throws {
         continueAfterFailure = false
@@ -28,6 +30,17 @@ final class StoreScreenshotsUITests: XCTestCase {
         #endif
     }
 
+    /// Puts the appearance back when a failure stopped the test part way.
+    override func tearDown() async throws {
+        if let theme = themeToRestore, app.state == .runningForeground {
+            if app.buttons["Done"].exists {
+                app.buttons["Done"].tap()
+            }
+            _ = try? chooseTheme(theme)
+        }
+        try await super.tearDown()
+    }
+
     func testCaptureStoreScreenshots() throws {
         XCUIDevice.shared.orientation = .portrait
         app.launch()
@@ -36,6 +49,10 @@ final class StoreScreenshotsUITests: XCTestCase {
             app.staticTexts["Results appear here. Tap one to reuse it."].exists,
             "Run on a fresh install: the tape already holds history.",
         )
+        // 01 to 03 are dark and 04 light. The store script runs the
+        // Simulator in light mode, so the app's own Appearance sets it.
+        let originalTheme = try chooseTheme("Dark")
+        themeToRestore = originalTheme
 
         enterSampleCalculations()
         reuseGrowthResult()
@@ -65,12 +82,13 @@ final class StoreScreenshotsUITests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 5))
 
-        let theme = try chooseTheme("Light")
+        _ = try chooseTheme("Light")
         settle()
         capture("04-light-theme")
 
         // Put things back so the next run starts the same way.
-        _ = try chooseTheme(theme)
+        _ = try chooseTheme(originalTheme)
+        themeToRestore = nil
         press("clear")
         clearHistory()
     }
