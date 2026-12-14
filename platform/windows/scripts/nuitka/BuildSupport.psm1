@@ -36,40 +36,65 @@ function Get-BuildConfiguration {
     }
 }
 
+function Get-NuitkaProtectionPlugin {
+    param($Configuration)
+    # Nuitka Commercial lists data-hiding up to 4.3. From 4.4.2 that plug-in is
+    # gone and its options belong to protection. Match the name at the start of
+    # a line: "(commercial, protection)" ends other plug-ins' lines.
+    $plugins = & $Configuration.Python -m nuitka --plugin-list 2>&1
+    if ($LASTEXITCODE -ne 0) { throw 'Could not query Nuitka plugins in the selected interpreter.' }
+    $pluginText = $plugins -join "`n"
+    foreach ($name in 'data-hiding', 'protection') {
+        if ($pluginText -match ('(?m)^\s*{0}(?:\s|$)' -f $name)) { return $name }
+    }
+    throw '-Commercial needs Nuitka Commercial, but its data-hiding or protection plug-in is not installed in the selected interpreter.'
+}
+
+function Get-DataHidingSalt {
+    $salt = $env:NUITKA_DATA_HIDING_SALT
+    if (-not $salt) { $salt = [Environment]::GetEnvironmentVariable('NUITKA_DATA_HIDING_SALT', 'User') }
+    if ($salt -and $salt -notmatch '^[0-9A-Za-z]{16,}$') {
+        throw 'NUITKA_DATA_HIDING_SALT must be at least 16 letters and digits.'
+    }
+    return $salt
+}
+
 function Get-NuitkaArguments {
-    param($Configuration, [string]$ConsoleMode, [switch]$Commercial)
+    # SigningArguments comes from Get-ReleaseSigningArguments in
+    # ReleaseSigning.psm1 and is empty for an unsigned build.
+    param($Configuration, [string]$ConsoleMode, [switch]$Commercial, [string[]]$SigningArguments)
     @('-m', 'nuitka', '--enable-plugin=pyside6', "--windows-console-mode=$ConsoleMode",
       '--msvc=latest', '--assume-yes-for-downloads',
       '--include-package=tzdata', '--include-package-data=tzdata',
+      # Typer needs pydantic, and Nuitka's pydantic rules add its mypy plug-ins,
+      # which would bring mypy, librt, and ast_serialize into the build.
+      '--nofollow-import-to=pydantic.mypy', '--nofollow-import-to=pydantic.v1.mypy',
       "--output-filename=$($Configuration.Filename)", "--output-dir=$($Configuration.Output)",
       "--windows-icon-from-ico=$($Configuration.Icon)",
       "--include-data-files=$($Configuration.Icon)=assets/icon.ico",
       "--product-name=$($Configuration.Title)", "--file-version=$($Configuration.Version)",
       "--product-version=$($Configuration.Version)", "--file-description=$($Configuration.Description)",
       "--company-name=$($Configuration.Company)", "--copyright=$($Configuration.Copyright)")
-    if ($Commercial) { '--enable-plugin=data-hiding' }
-    if ($ConsoleMode -eq 'disable') {
-        $thumbprint = [Environment]::GetEnvironmentVariable('WINDOWS_CERTIFICATE_SHA1', 'User')
-        if (-not $thumbprint) { $thumbprint = $env:WINDOWS_CERTIFICATE_SHA1 }
-        if ($Commercial -and $thumbprint) {
-            $thumbprint = $thumbprint -replace '\s', ''
-            if ($thumbprint -notmatch '^[0-9a-fA-F]{40}$') {
-                throw 'WINDOWS_CERTIFICATE_SHA1 must be a 40-character certificate thumbprint.'
-            }
-            '--enable-plugin=signtool'
-            "--windows-certificate-sha1=$thumbprint"
-        } else {
-            Write-Warning 'Release executable is unsigned. Signing requires Nuitka Commercial and WINDOWS_CERTIFICATE_SHA1.'
+    if ($Commercial) {
+        $plugin = Get-NuitkaProtectionPlugin $Configuration
+        "--enable-plugin=$plugin"
+        # The protection plug-in also encrypts tracebacks unless told not to.
+        if ($plugin -eq 'protection') { '--no-encrypt-tracebacks' }
+        $salt = Get-DataHidingSalt
+        if ($salt) { "--data-hiding-salt-value=$salt" }
+        elseif ($SigningArguments) {
+            throw '-Sign needs NUITKA_DATA_HIDING_SALT, your own salt for constant protection. See scripts/nuitka/README.md.'
         }
+        else { Write-Warning "NUITKA_DATA_HIDING_SALT is not set: constants are protected with Nuitka's default salt." }
     }
+    if ($SigningArguments) { $SigningArguments }
 }
 
 function Show-PersistedData {
-    param($Configuration, [switch]$Portable, [switch]$ResetRuntimeDefaults)
+    param($Configuration, [switch]$ResetRuntimeDefaults)
     $localRoot = $env:LOCALAPPDATA
     if (-not $localRoot) { $localRoot = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'AppData/Local' }
     $paths = @(Join-Path $localRoot $Configuration.AppDataName)
-    if ($Portable) { $paths += Join-Path $Configuration.Output "$($Configuration.AppDataName)-data" }
     if ($Configuration.AppDataName -ne 'fin-calc') {
         throw 'Unexpected application data folder; review reset targets before building.'
     }
@@ -106,4 +131,4 @@ function Invoke-PrivacyScan {
     if (-not $Commercial) { Write-Warning 'Program constants are not encrypted without -Commercial.' }
 }
 
-Export-ModuleMember -Function Resolve-ProjectPath, Get-BuildConfiguration, Get-NuitkaArguments, Show-PersistedData, Invoke-PrivacyScan
+Export-ModuleMember -Function Resolve-ProjectPath, Get-BuildConfiguration, Get-NuitkaArguments, Get-DataHidingSalt, Show-PersistedData, Invoke-PrivacyScan

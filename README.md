@@ -8,7 +8,7 @@
 <h1 align="center">PlainTextFinCalc</h1>
 
 <p align="center">
-  A decimal calculator for everyday figures and financial calculations, with a saved calculation tape.
+  A decimal calculator for everyday figures and financial calculations, with a saved calculation history.
 </p>
 
 <p align="center">
@@ -38,26 +38,24 @@ PlainTextFinCalc is open source under the MIT License.
   arithmetic gives `0.1 + 0.2 = 0.3`.
 - Review saved calculations and reuse their full-precision results in the
   graphical apps: on Android, on iPhone and iPad, and on Windows.
-- Export the calculation tape as CSV from the Android app. The iPhone and iPad
-  app and the Windows graphical app
-  also export CSV, and the Windows graphical app can save a plain text tape
-  with your choice of time zone, date and time formats, seconds, and UTC
-  offsets.
+- Export the calculation history as CSV from the Android app. The iPhone and
+  iPad app and the Windows graphical app also export CSV, and the Windows
+  graphical app can save a plain text history with your choice of time zone,
+  date and time formats, seconds, and UTC offsets.
 - Choose light or dark appearance and full precision or 0–6 displayed decimal
   places. Display rounding leaves saved results unchanged.
 - Use an optional RPN (reverse Polish notation) input mode in the Android app
   (version 0.5.0 and later), the iPhone and iPad app, and the Windows app. RPN
   mode has a four-level stack and **ENTER**, **x↔y**, and **DROP** keys. Results
-  match algebraic entry, each calculation goes on the tape as its equivalent
-  expression, and CSV exports add the keys pressed in an `rpn_input` column. On
-  Windows, the terminal interface and command line take RPN as typed lines such
-  as `3 4 +`, and the plain text tape lists the keys on an `RPN input:` line
-  under each RPN calculation.
+  match algebraic entry, each calculation goes into the history as its
+  equivalent expression, and CSV exports add the keys pressed in an `rpn_input`
+  column. On Windows, the terminal interface and command line take RPN as typed
+  lines such as `3 4 +`, and the plain text export lists the keys on an
+  `RPN input:` line under each RPN calculation.
 - Use a graphical window, a terminal interface, or a command-line calculator on
   Windows.
-- Send a bug report or feature request from the Android app with
-  **Send Feedback**, from the iPhone and iPad app with
-  **Send Feedback**, or from the Windows app with **Help** >
+- Send a bug report or feature request from the Android, iPhone, and iPad apps
+  with **Send Feedback**, or from the Windows app with **Help** >
   **Send Feedback...**.
 
 ## What's New
@@ -66,12 +64,12 @@ PlainTextFinCalc is the new name for Fin Calc. Compared with Fin Calc 0.3.1
 on Google Play:
 
 - The source code is open under the MIT License.
-- Android: the same calculator and saved tape, now named PlainTextFinCalc.
+- Android: the same calculator and saved history, now named PlainTextFinCalc.
 - iPhone and iPad: a new app with the same decimal
-  calculator, a saved tape, the optional RPN input mode, named sessions, CSV
+  calculator, a saved history, the optional RPN input mode, named sessions, CSV
   and plain text export through the share sheet, and **Copy Result** on any
   saved calculation.
-- Windows: save the tape as plain text, choosing the time
+- Windows: save the history as plain text, choosing the time
   zone, date and time formats, whether to show seconds, and UTC offsets.
 
 ## App Screenshot
@@ -107,6 +105,7 @@ Calculator view from an earlier Android release, under the app's former name.
 | Platform | Download | Notes |
 | --- | --- | --- |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc) | Version 0.5.0 |
+| Windows | [Latest installer](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe) | Version 0.1.1, signed installer |
 
 ## User Manual
 
@@ -117,10 +116,10 @@ troubleshooting.
 
 Bug reports and feature requests are welcome. Email
 [feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com) or use the
-[contact form](https://plaintxtoffice.com/contact/) on plaintxtoffice.com. In
-the Android app, choose **Send Feedback** in the **⋮** menu. The iPhone and iPad
-app has it in the **More** menu, and the Windows app has **Help** >
-**Send Feedback...**.
+[feedback form](https://plaintxtoffice.com/feedback/) on plaintxtoffice.com. In
+the Android, iPhone, and iPad apps, choose **Settings** > **Send Feedback**; in
+Android 0.5.0, it is in the **⋮** menu. The Windows
+app has **Help** > **Send Feedback...**.
 
 ## License
 

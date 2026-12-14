@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_EVEN, InvalidOperation
+from decimal import ROUND_HALF_UP, InvalidOperation
 from decimal import Decimal as D
 from typing import TYPE_CHECKING
 
@@ -17,6 +17,9 @@ _LEVEL_NAMES = ("X", "Y", "Z", "T")
 
 def format_result(value_str: str, decimal_places: int | None) -> str:
     """Round a result string for display without touching stored values.
+
+    Halves round away from zero (half up), as on iOS and Android, so
+    2.345 shows as 2.35 and -2.345 as -2.35 at two places.
 
     Parameters
     ----------
@@ -37,7 +40,7 @@ def format_result(value_str: str, decimal_places: int | None) -> str:
     try:
         value = D(value_str)
         quantum = D(1).scaleb(-decimal_places)
-        return str(value.quantize(quantum, rounding=ROUND_HALF_EVEN))
+        return str(value.quantize(quantum, rounding=ROUND_HALF_UP))
     except InvalidOperation:
         return value_str
 

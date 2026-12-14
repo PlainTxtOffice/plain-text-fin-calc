@@ -6,7 +6,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton, QRadioButton
 
 from plain_text_fin_calc.config.settings import Settings
 from plain_text_fin_calc.ui.gui.dialogs.settings_dialog import SettingsDialog
@@ -26,7 +26,7 @@ def test_dialog_reflects_current_settings():
     )
 
     assert dialog._precision_combo.currentData() == 2
-    assert dialog._theme_combo.currentData() == "light"
+    assert dialog.selected_appearance() == "light"
     assert not dialog._unlimited_check.isChecked()
     assert dialog._cap_spin.value() == 100
 
@@ -36,7 +36,7 @@ def test_dialog_reflects_defaults():
     dialog = SettingsDialog(Settings())
 
     assert dialog._precision_combo.currentData() is None
-    assert dialog._theme_combo.currentData() == "dark"
+    assert dialog.selected_appearance() == "system"
     assert not dialog._unlimited_check.isChecked()
     assert dialog._cap_spin.value() == 1000
 
@@ -56,7 +56,7 @@ def test_selected_settings_returns_edited_values():
     dialog._precision_combo.setCurrentIndex(
         dialog._precision_combo.findData(3),
     )
-    dialog._theme_combo.setCurrentIndex(dialog._theme_combo.findData("light"))
+    dialog.findChild(QRadioButton, "appearance_light").setChecked(True)
     dialog._unlimited_check.setChecked(False)
     dialog._cap_spin.setValue(50)
 
@@ -66,6 +66,48 @@ def test_selected_settings_returns_edited_values():
         theme="light",
         max_history_entries=50,
     )
+
+
+def test_appearance_is_one_row_of_three_round_buttons():
+    _app()
+    dialog = SettingsDialog(Settings())
+    choices = dialog.findChildren(QRadioButton)
+    assert [choice.text() for choice in choices] == ["System", "Light", "Dark"]
+    assert dialog.findChild(QRadioButton, "appearance_system").isChecked()
+    assert dialog._appearance.exclusive()
+
+
+def test_each_appearance_is_preselected_and_returned():
+    _app()
+    for appearance in ("system", "light", "dark"):
+        dialog = SettingsDialog(Settings(theme=appearance))
+        assert dialog.findChild(
+            QRadioButton, f"appearance_{appearance}"
+        ).isChecked()
+        assert dialog.selected_settings().theme == appearance
+
+
+def test_settings_offers_send_feedback_and_about(monkeypatch):
+    from plain_text_fin_calc.ui.gui.dialogs import settings_dialog
+
+    _app()
+    calls: list[str] = []
+    monkeypatch.setattr(
+        settings_dialog,
+        "show_feedback_dialog",
+        lambda _parent, app_name, distribution: calls.append(
+            f"feedback {app_name} {distribution}"
+        ),
+    )
+    monkeypatch.setattr(
+        settings_dialog, "show_about_dialog", lambda _parent: calls.append("about")
+    )
+    dialog = SettingsDialog(Settings())
+
+    dialog.findChild(QPushButton, "settingsFeedbackButton").click()
+    dialog.findChild(QPushButton, "settingsAboutButton").click()
+
+    assert calls == ["feedback PlainTextFinCalc fin-calc", "about"]
 
 
 def test_unlimited_checkbox_toggles_spinbox():
@@ -121,7 +163,7 @@ def test_input_mode_row_and_explanation_text():
         return form.itemAt(row, QFormLayout.ItemRole.FieldRole).widget()
 
     labels = [row_label(row) for row in range(form.rowCount())]
-    assert labels[:4] == ["Decimal places:", "Input mode:", "", "Theme:"]
+    assert labels[:4] == ["Decimal places:", "Input mode:", "", "Appearance:"]
     assert row_field(1) is dialog._input_mode_combo
     assert row_field(2) is dialog._input_mode_note
     assert dialog._input_mode_note.wordWrap()

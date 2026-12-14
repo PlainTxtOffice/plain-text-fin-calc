@@ -2,14 +2,14 @@
 
 import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 
 from plain_text_fin_calc.config import path_handler, storage
 
 
 def arguments(tmp_path):
-    return dict(compiled=True, portable=False, development_root=tmp_path / "dev",
-                executable_dir=tmp_path / "exe", user_data_dir=tmp_path / "user" / "fin-calc",
-                app_name="fin-calc")
+    return dict(compiled=True, development_root=tmp_path / "dev",
+                user_data_dir=tmp_path / "user" / "fin-calc")
 
 
 def test_development_does_not_create_data(tmp_path):
@@ -25,52 +25,37 @@ def test_installed_uses_per_user_storage(tmp_path):
     assert not args["user_data_dir"].exists()
 
 
-def test_portable_preserves_data_and_removes_probe(tmp_path):
-    args = arguments(tmp_path)
-    args["portable"] = True
-    root = args["executable_dir"] / "fin-calc-data"
-    root.mkdir(parents=True)
-    saved = root / "sentinel.txt"
-    saved.write_text("preserve", encoding="utf-8")
-    assert storage.select_storage(**args) == (root, "portable")
-    assert list(root.iterdir()) == [saved]
-    assert saved.read_text(encoding="utf-8") == "preserve"
-
-
-def test_portable_write_failure_falls_back(tmp_path, monkeypatch):
-    args = arguments(tmp_path)
-    args["portable"] = True
-    def denied(*args, **kwargs):
-        raise PermissionError("read-only")
-    monkeypatch.setattr(storage.tempfile, "TemporaryFile", denied)
-    assert storage.select_storage(**args) == (args["user_data_dir"], "portable-fallback")
-
-
 def test_storage_metadata_matches_runtime():
     project = Path(__file__).resolve().parents[2]
     config = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
     assert config["tool"]["plain_text_fin_calc"]["app-data-dir"] == path_handler.APP_DATA_DIR_NAME
 
 
-def test_compiled_paths_use_bundle_and_original_executable(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-
-    bundle = tmp_path / "unpacked"
-    bundle.mkdir()
-    (bundle / "portable.marker").touch()
-    executable = tmp_path / "portable"
-    local = tmp_path / "local"
+def run_compiled_path_handler(bundle, executable, local, monkeypatch):
+    """Load path_handler as a compiled build would, and return its names."""
     monkeypatch.setenv("LOCALAPPDATA", str(local))
+    monkeypatch.setattr("sys.argv", [str(executable / "PlainTextFinCalc.exe")])
     namespace = {
         "__file__": str(bundle / "plain_text_fin_calc" / "config" / "path_handler.py"),
-        "__compiled__": SimpleNamespace(containing_dir=str(executable)),
+        "__compiled__": SimpleNamespace(containing_dir=str(executable.parent)),
     }
     source = Path(path_handler.__file__).read_text(encoding="utf-8")
     exec(compile(source, "path_handler.py", "exec"), namespace)
-    assert namespace["ROOT_DIR"] == executable / "fin-calc-data"
+    return namespace
+
+
+def test_compiled_build_keeps_data_per_user(tmp_path, monkeypatch):
+    bundle = tmp_path / "unpacked"
+    bundle.mkdir()
+    # A leftover marker from an old portable copy changes nothing.
+    (bundle / "portable.marker").touch()
+    executable = tmp_path / "app"
+    local = tmp_path / "local"
+    namespace = run_compiled_path_handler(bundle, executable, local, monkeypatch)
+    assert namespace["ROOT_DIR"] == local / "fin-calc"
+    assert namespace["STORAGE_MODE"] == "installed"
     assert namespace["ASSETS_DIR"] == bundle / "assets"
-    assert namespace["STORAGE_MODE"] == "portable"
-    assert namespace["USER_DATA_DIR"] == local / "fin-calc"
+    assert not (executable / "fin-calc-data").exists()
 
 
 def test_legacy_folder_is_renamed_when_only_it_exists(tmp_path):
@@ -110,25 +95,13 @@ def test_failed_rename_keeps_the_legacy_folder(tmp_path, monkeypatch):
     assert legacy.is_dir()
 
 
-def test_compiled_build_migrates_legacy_folders(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-
+def test_compiled_build_migrates_legacy_user_folder(tmp_path, monkeypatch):
     bundle = tmp_path / "unpacked"
     bundle.mkdir()
-    (bundle / "portable.marker").touch()
-    executable = tmp_path / "portable"
-    (executable / "Fin Calc-data").mkdir(parents=True)
-    (executable / "Fin Calc-data" / "saved.txt").write_text("portable", encoding="utf-8")
     local = tmp_path / "local"
-    (local / "Fin Calc").mkdir(parents=True)
-    monkeypatch.setenv("LOCALAPPDATA", str(local))
-    namespace = {
-        "__file__": str(bundle / "plain_text_fin_calc" / "config" / "path_handler.py"),
-        "__compiled__": SimpleNamespace(containing_dir=str(executable)),
-    }
-    source = Path(path_handler.__file__).read_text(encoding="utf-8")
-    exec(compile(source, "path_handler.py", "exec"), namespace)
-    assert namespace["ROOT_DIR"] == executable / "fin-calc-data"
-    assert (executable / "fin-calc-data" / "saved.txt").read_text(encoding="utf-8") == "portable"
-    assert (local / "fin-calc").is_dir()
+    (local / "Fin Calc" / "data").mkdir(parents=True)
+    (local / "Fin Calc" / "data" / "history.json").write_text("[]", encoding="utf-8")
+    namespace = run_compiled_path_handler(bundle, tmp_path / "app", local, monkeypatch)
+    assert namespace["ROOT_DIR"] == local / "fin-calc"
+    assert (local / "fin-calc" / "data" / "history.json").read_text(encoding="utf-8") == "[]"
     assert not (local / "Fin Calc").exists()

@@ -69,8 +69,11 @@ class ExpressionBuilder {
 
     /** Reuse a saved answer, replacing the current number while keeping its expression prefix. */
     fun insertResult(result: String) {
-        if (isNumber(tokens.lastOrNull())) tokens[tokens.lastIndex] = result
-        else tokens.add(result)
+        when {
+            isNumber(tokens.lastOrNull()) -> tokens[tokens.lastIndex] = result
+            isNegation() -> tokens[tokens.lastIndex] = if (result.startsWith("-")) result.drop(1) else "-$result"
+            else -> tokens.add(result)
+        }
         resultPending = true
     }
 

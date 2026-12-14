@@ -58,7 +58,7 @@ class CalculatorTest {
         assertEquals("2 + 3", session.builder.display())
         assertTrue(session.state.history.isEmpty())
         assertThrows(IOException::class.java) { session.updateSettings(Settings(theme = "light")) }
-        assertEquals("dark", session.state.settings.theme)
+        assertEquals("system", session.state.settings.theme)
     }
 
     @Test fun historyCapAndRounding() {
@@ -70,8 +70,12 @@ class CalculatorTest {
         session.updateSettings(Settings(maxHistoryEntries = null))
         session.press("4"); session.press("=")
         assertEquals(2, session.state.history.size)
-        assertEquals("1.24", formatResult("1.245", 2))
+        assertEquals("1.25", formatResult("1.245", 2))
         assertEquals("1.26", formatResult("1.255", 2))
+        assertEquals("1.24", formatResult("1.244", 2))
+        assertEquals("-2.35", formatResult("-2.345", 2))
+        assertEquals("3", formatResult("2.5", 0))
+        assertEquals("-3", formatResult("-2.5", 0))
         assertEquals("1.255", formatResult("1.255", null))
         session.clearHistory()
         assertTrue(session.state.history.isEmpty())

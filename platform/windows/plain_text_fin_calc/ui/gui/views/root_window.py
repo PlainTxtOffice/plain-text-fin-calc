@@ -44,10 +44,8 @@ from plain_text_fin_calc.domains.calc.history import (
     TapeSession,
 )
 from plain_text_fin_calc.domains.calc.rpn_stack import RpnStack
-from plain_text_fin_calc.ui.gui.dialogs.help_dialogs import (
-    show_about,
-    show_shortcuts,
-)
+from plain_text_fin_calc.ui.gui.dialogs.about_dialog import show_about_dialog
+from plain_text_fin_calc.ui.gui.dialogs.help_dialogs import show_shortcuts
 from plain_text_fin_calc.ui.gui.dialogs.settings_dialog import SettingsDialog
 from plain_text_fin_calc.ui.gui.menus.menu_bar import (
     MenuBarCallbacks,
@@ -56,7 +54,11 @@ from plain_text_fin_calc.ui.gui.menus.menu_bar import (
 from plain_text_fin_calc.ui.gui.views.display import DisplayView
 from plain_text_fin_calc.ui.gui.views.keypad import KeypadView
 from plain_text_fin_calc.ui.gui.views.tape import TapeView
-from plain_text_fin_calc.ui.gui.views.theme import apply_theme, get_theme
+from plain_text_fin_calc.ui.gui.views.theme import (
+    apply_theme,
+    get_theme,
+    resolve_theme_name,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -112,7 +114,7 @@ class RootWindow(QMainWindow):
                 export_history=self._on_export_history,
                 clear_history=self._on_clear_history,
                 open_settings=self._on_open_settings,
-                show_about=lambda: show_about(self),
+                show_about=lambda: show_about_dialog(self),
                 show_shortcuts=lambda: show_shortcuts(
                     self,
                     self._settings.input_mode,
@@ -150,6 +152,9 @@ class RootWindow(QMainWindow):
 
         self._tape.set_decimal_places(self._settings.decimal_places)
         self._apply_theme_styles()
+        QApplication.styleHints().colorSchemeChanged.connect(
+            self._on_system_scheme_changed,
+        )
         self._refresh_tape()
         self._apply_input_mode()
 
@@ -336,7 +341,7 @@ class RootWindow(QMainWindow):
             self,
             "Clear History",
             "Clear all history?\n\n"
-            "This removes every saved calculation from the tape.",
+            "This removes every saved calculation.",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -348,7 +353,7 @@ class RootWindow(QMainWindow):
 
     def _on_export_history(self) -> None:
         """Export history using the saved layout for plain text."""
-        text_filter = "Plain Text Tape (*.txt)"
+        text_filter = "Plain Text History (*.txt)"
         selected_path, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Export History",
@@ -436,13 +441,18 @@ class RootWindow(QMainWindow):
         app = QApplication.instance()
         if isinstance(app, QApplication):
             apply_theme(app, self._settings.theme)
-        colors = get_theme(self._settings.theme)
+        colors = get_theme(resolve_theme_name(self._settings.theme))
         self.statusBar().setStyleSheet(
             f"font-size: 14px; color: {colors.statusbar_fg};"
             f" background: {colors.statusbar_bg}; padding: 3px 8px;",
         )
         self._display.restyle(colors)
         self._tape.restyle(colors)
+
+    def _on_system_scheme_changed(self, _scheme: Qt.ColorScheme) -> None:
+        """Follow a Windows light or dark mode change under System."""
+        if self._settings.theme == "system":
+            self._apply_theme_styles()
 
     def _persist_history(self) -> None:
         """Snapshot entries and write to disk off the GUI thread."""

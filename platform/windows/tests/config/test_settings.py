@@ -11,8 +11,14 @@ class TestSettings:
     def test_defaults(self):
         settings = Settings()
         assert settings.decimal_places is None
-        assert settings.theme == "dark"
+        assert settings.theme == "system"
         assert settings.max_history_entries == 1000
+
+    def test_appearance_choices_are_system_light_dark(self):
+        from plain_text_fin_calc.config.settings import DEFAULT_THEME, THEMES
+
+        assert THEMES == ("system", "light", "dark")
+        assert DEFAULT_THEME == "system"
 
     def test_explicit_values(self):
         settings = Settings(

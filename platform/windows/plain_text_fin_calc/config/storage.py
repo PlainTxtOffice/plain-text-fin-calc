@@ -1,47 +1,29 @@
-"""Select writable storage for development, installed, and portable runs."""
+"""Select storage for development and installed runs."""
 
 from __future__ import annotations
 
-import tempfile
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-StorageMode = Literal[
-    "development",
-    "installed",
-    "portable",
-    "portable-fallback",
-]
+StorageMode = Literal["development", "installed"]
 
 
-def select_storage(  # noqa: PLR0913 - explicit storage inputs are independently tested.
+def select_storage(
     *,
     compiled: bool,
-    portable: bool,
     development_root: Path,
-    executable_dir: Path,
     user_data_dir: Path,
-    app_name: str,
 ) -> tuple[Path, StorageMode]:
-    """Select storage, probing portable writes before falling back per user.
+    """Select the project folder from source, else the per-user folder.
 
-    - Creates the portable data folder and briefly opens a temporary probe.
+    - Creates nothing; the app makes its folders when it first writes.
     - Never moves or deletes existing application data.
     """
     if not compiled:
         return development_root, "development"
-    if not portable:
-        return user_data_dir, "installed"
-    portable_root = executable_dir / f"{app_name}-data"
-    try:
-        portable_root.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryFile(dir=portable_root):
-            pass
-    except OSError:
-        return user_data_dir, "portable-fallback"
-    return portable_root, "portable"
+    return user_data_dir, "installed"
 
 
 def migrate_legacy_folder(legacy: Path, current: Path) -> bool:

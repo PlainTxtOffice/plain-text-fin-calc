@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import sys
 from typing import Literal
 
@@ -20,6 +21,10 @@ _CHOICES: dict[str, Interface] = {
 
 def choose_interface() -> Interface | None:
     """Return the selected interface, or None when the user quits."""
+    # A windowed build has no console to show the chooser, so it opens the
+    # GUI directly, as the Start menu shortcut expects.
+    if not has_console():
+        return "gui"
     if not sys.stdin.isatty():
         msg = "Choose --gui, --tui, --cli, or a command; use --help for usage."
         raise typer.BadParameter(msg)
@@ -37,3 +42,16 @@ def choose_interface() -> Interface | None:
         if choice in _CHOICES:
             return _CHOICES[choice]
         typer.echo("Enter 1, 2, 3, or q.")
+
+
+def has_console() -> bool:
+    """Return whether a console is attached to answer the launch chooser.
+
+    - A windowed build has no console. Its standard input is absent or the
+      NUL device, which Windows reports as a terminal, so isatty cannot tell.
+    """
+    if sys.stdin is None:
+        return False
+    if sys.platform != "win32":
+        return True
+    return bool(ctypes.windll.kernel32.GetConsoleWindow())

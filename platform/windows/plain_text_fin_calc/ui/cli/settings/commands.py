@@ -30,7 +30,7 @@ def show_settings(session: CalculatorSession) -> None:
         f"Use config decimal_places <0-{MAX_DECIMAL_PLACES}|full>, "
         "config input_mode <algebraic|rpn>, "
         f"config max_history_entries <{MIN_HISTORY_CAP}-{MAX_HISTORY_CAP}"
-        "|unlimited>, or config theme <dark|light>.\n"
+        "|unlimited>, or config theme <system|light|dark>.\n"
         "Decimal places controls display only; saved results keep full "
         "calculation precision. In RPN mode, enter numbers and operators "
         "separated by spaces, such as 3 4 +. Changing the input mode clears "

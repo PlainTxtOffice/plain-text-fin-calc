@@ -101,6 +101,7 @@ def test_menu_selection_opens_repl(session, monkeypatch, capsys):
     terminal = StringIO("3\n2+3\nexit\n")
     monkeypatch.setattr(terminal, "isatty", lambda: True)
     monkeypatch.setattr(launch.sys, "stdin", terminal)
+    monkeypatch.setattr(launch, "has_console", lambda: True)
     assert cli_app.run_app([]) == 0
     output = capsys.readouterr().out
     assert "CLI prompt" in output

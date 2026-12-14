@@ -2,56 +2,69 @@ package com.plaintxtoffice.fincalc.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Configuration
-import android.text.TextPaint
 import android.text.TextUtils
-import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import com.plaintxtoffice.fincalc.R
 import com.plaintxtoffice.fincalc.application.ScreenState
 import com.plaintxtoffice.fincalc.domains.calc.HistoryEntry
 
-/** Render a vertical phone layout or a side-by-side landscape layout. */
+/**
+ * Render the calculator in the layout that fits the window (see [WindowLayout.kind]): the phone's vertical or
+ * side-by-side layouts, a tablet portrait layout with a taller keypad, or a wide layout with the calculator on
+ * the left and a history panel on the right.
+ */
 // Constructed in Kotlin with required callbacks and theme colors; never inflated from XML.
 @SuppressLint("ViewConstructor")
 class CalculatorView(
-    context: Context, colors: ThemeColors, inputMode: String, onKey: (String) -> Unit, reuse: (HistoryEntry) -> Unit,
+    context: Context, private val colors: ThemeColors, inputMode: String, onKey: (String) -> Unit,
+    reuse: (HistoryEntry) -> Unit,
 ) : LinearLayout(context) {
     private val rpn = inputMode == "rpn"
-    private val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    private val widthDp = resources.configuration.screenWidthDp
+    private val heightDp = resources.configuration.screenHeightDp
+    private val kind = WindowLayout.kind(widthDp, heightDp)
+    private val landscape = kind == LayoutKind.PHONE_LANDSCAPE
+    /** Larger text on tablet layouts; 1 on phones. */
+    private val scale = WindowLayout.textScale(kind)
+    private val ySp = DisplayFit.Y_TEXT_SP * scale
     /** RPN in phone landscape: the Y line shares the algebraic display height so the keys keep theirs. */
-    private val compact = DisplayFit.compact(rpn, landscape, resources.configuration.screenHeightDp)
-    private val tape = TapeView(context, colors, reuse)
+    private val compact = DisplayFit.compact(rpn, landscape, heightDp)
+    private val tape = TapeView(context, colors, reuse, WindowLayout.historyFromTop(kind), scale)
     private val empty = TextView(context).apply {
         setText(R.string.history_empty)
         textSize = 15f; gravity = Gravity.CENTER; setTextColor(colors.muted)
         setPadding(context.dp(24), 0, context.dp(24), 0)
     }
     /**
-     * RPN mode only: the Y register above the main line, which shows X. The line never wraps: a wrapped
-     * line limited to one row would show only "Y:", the text of an empty register. A long value shrinks
-     * to fit (see [fitYRegister]) and is cut at the start, with an ellipsis, only below the smallest size.
+     * RPN mode only: the Y register value above the main line, which shows X; each line starts with its
+     * register name ([registerLabel]). The value never wraps and is empty when the register is. A long
+     * value shrinks to fit (see [fitOneLine]) and is cut at the start, with an ellipsis, only below the
+     * smallest size.
      */
     private val yRegister = TextView(context).apply {
-        textSize = DisplayFit.Y_TEXT_SP; gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        textSize = ySp; gravity = Gravity.END or Gravity.CENTER_VERTICAL
         setTextColor(colors.muted); fontFeatureSettings = "tnum"
         minHeight = context.dp(DisplayFit.Y_HEIGHT_DP)
-        isSingleLine = true; ellipsize = TextUtils.TruncateAt.START
         setPadding(context.dp(12), 0, context.dp(12), 0)
-        addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-            // The size depends on the width, which is unknown until layout; changing it needs a new pass.
-            if (right - left != oldRight - oldLeft) post { fitYRegister() }
-        }
+        fitOneLine({ ySp }, DisplayFit.Y_MIN_SCALE, TextUtils.TruncateAt.START)
     }
+    /** Size the display text would have with room to spare; it steps down as the text grows. */
+    private var displayFullSp = DisplayFit.displayTextSp(1, compact) * scale
+    /**
+     * The expression being typed, or a result. It stays on one line: a long value shrinks to fit, down to
+     * half its size, and only then is cut at the start, so the latest digits stay in view.
+     */
     private val display = TextView(context).apply {
-        textSize = 44f; gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        textSize = displayFullSp; gravity = Gravity.END or Gravity.CENTER_VERTICAL
         setTextColor(colors.text); fontFeatureSettings = "tnum"
         minHeight = context.dp(DisplayFit.displayMinHeightDp(compact))
         setPadding(context.dp(12), context.dp(DisplayFit.displayTopPaddingDp(compact)), context.dp(12), 0)
         setTextIsSelectable(true)
+        fitOneLine({ displayFullSp }, DisplayFit.LINE_MIN_SCALE, TextUtils.TruncateAt.START)
     }
     private val status = TextView(context).apply {
         textSize = 14f; setTextColor(colors.accent); gravity = Gravity.END
@@ -60,41 +73,95 @@ class CalculatorView(
         setPadding(context.dp(12), 0, context.dp(12), context.dp(4))
     }
     init {
-        orientation = if (landscape) HORIZONTAL else VERTICAL
         val history = FrameLayout(context).apply {
             background = context.rounded(colors.surface)
             clipToOutline = true
             addView(tape, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             addView(empty, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
-        val controls = LinearLayout(context).apply { orientation = VERTICAL }
-        if (landscape) {
-            addView(history, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-            addView(controls, LayoutParams(0, LayoutParams.MATCH_PARENT, 1.3f).apply { leftMargin = context.dp(8) })
+        // The display lines (Y and X in RPN mode) and the status line.
+        val readout = LinearLayout(context).apply { orientation = VERTICAL }
+        if (rpn) {
+            // X is the number an operator works on; Y is the number before it on the stack.
+            readout.addView(labelledLine(R.string.rpn_y_label, yRegister, colors.muted), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            readout.addView(labelledLine(R.string.rpn_x_label, display, colors.muted), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         } else {
-            addView(history, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(controls, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            readout.addView(display, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
-        if (rpn) controls.addView(yRegister, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        controls.addView(display, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        controls.addView(status, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        controls.addView(KeypadView(context, colors, inputMode, onKey),
-            if (landscape) LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
-            else LayoutParams(LayoutParams.MATCH_PARENT, context.dp(300)))
+        readout.addView(status, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        val keypad = KeypadView(context, colors, inputMode, onKey, scale)
+        val controls = LinearLayout(context).apply { orientation = VERTICAL }
+        val matchWrap = { LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
+        when (kind) {
+            LayoutKind.WIDE -> {
+                // Desktop-calculator style: the display in a box over keys that fill the pane; history beside it.
+                orientation = HORIZONTAL
+                readout.background = context.rounded(colors.surface)
+                readout.setPadding(0, context.dp(8), 0, context.dp(4))
+                controls.addView(readout, matchWrap())
+                controls.addView(keypad, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = context.dp(8) })
+                addView(controls, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+                addView(historyPanel(history), LayoutParams(context.dp(WindowLayout.HISTORY_PANE_DP), LayoutParams.MATCH_PARENT)
+                    .apply { leftMargin = context.dp(12) })
+            }
+            LayoutKind.PHONE_LANDSCAPE -> {
+                orientation = HORIZONTAL
+                controls.addView(readout, matchWrap())
+                controls.addView(keypad, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+                addView(history, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+                addView(controls, LayoutParams(0, LayoutParams.MATCH_PARENT, 1.3f).apply { leftMargin = context.dp(8) })
+            }
+            LayoutKind.TABLET_PORTRAIT -> {
+                // Phone order, with a taller keypad in a centered column of capped width.
+                orientation = VERTICAL
+                controls.addView(readout, matchWrap())
+                controls.addView(keypad, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(WindowLayout.tabletKeypadHeightDp(heightDp))))
+                addView(history, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+                addView(controls, LayoutParams(context.dp(WindowLayout.tabletColumnWidthDp(widthDp)), LayoutParams.WRAP_CONTENT)
+                    .apply { gravity = Gravity.CENTER_HORIZONTAL })
+            }
+            LayoutKind.PHONE_PORTRAIT -> {
+                orientation = VERTICAL
+                controls.addView(readout, matchWrap())
+                controls.addView(keypad, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(300)))
+                addView(history, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+                addView(controls, matchWrap())
+            }
+        }
+    }
+
+    /** The wide layout's history: a panel with a "History" heading above the list. */
+    private fun historyPanel(history: FrameLayout): LinearLayout = LinearLayout(context).apply {
+        orientation = VERTICAL
+        background = context.rounded(colors.surface)
+        clipToOutline = true
+        history.background = null
+        addView(TextView(context).apply {
+            setText(R.string.history_heading)
+            textSize = 20f
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            setTextColor(colors.text)
+            setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(12))
+            ViewCompat.setAccessibilityHeading(this, true)
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(android.view.View(context).apply { setBackgroundColor(withAlpha(colors.muted, 0x30)) },
+            LayoutParams(LayoutParams.MATCH_PARENT, context.dp(1)))
+        addView(history, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
     fun render(state: ScreenState) {
         val expression = state.expression.ifEmpty { "0" }
-        // Shrink in steps as the expression grows; past the last step the text wraps instead of clipping.
-        display.textSize = DisplayFit.displayTextSp(expression.length, compact)
+        // Shrink in steps as the expression grows; past the last step it shrinks to fit the line.
+        displayFullSp = DisplayFit.displayTextSp(expression.length, compact) * scale
         display.text = KeyLabels.format(expression)
+        display.refit(displayFullSp, DisplayFit.LINE_MIN_SCALE)
         if (rpn) {
             display.contentDescription = context.getString(R.string.rpn_x_description, display.text)
             val y = state.rpnY?.let(KeyLabels::format)
-            yRegister.text = if (y == null) context.getString(R.string.rpn_y_empty) else context.getString(R.string.rpn_y_value, y)
+            yRegister.text = y.orEmpty()
             yRegister.contentDescription = if (y == null) context.getString(R.string.rpn_y_description_empty)
                 else context.getString(R.string.rpn_y_description, y)
-            fitYRegister()
+            yRegister.refit(ySp, DisplayFit.Y_MIN_SCALE)
         }
         status.text = state.status
         val entries = state.stored.tapeEntries
@@ -102,15 +169,19 @@ class CalculatorView(
         tape.showHistory(entries, state.stored.settings.decimalPlaces)
     }
 
-    /** Shrinks the Y line until its text fits the width; the measured width is that of the full size. */
-    private fun fitYRegister() {
-        val available = yRegister.width - yRegister.paddingLeft - yRegister.paddingRight
-        if (available <= 0) return
-        val metrics = resources.displayMetrics
-        val fullPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, DisplayFit.Y_TEXT_SP, metrics)
-        val width = TextPaint(yRegister.paint).apply { textSize = fullPx }.measureText(yRegister.text.toString())
-        // Fit in pixels: with a larger system font, sp sizes no longer scale in proportion to each other.
-        val fittedPx = DisplayFit.fittedTextSp(width, available.toFloat(), fullPx, DisplayFit.Y_MIN_SCALE)
-        if (fittedPx != yRegister.textSize) yRegister.setTextSize(TypedValue.COMPLEX_UNIT_PX, fittedPx)
+    /** A register name, X or Y, at the start of an RPN display line, with [value] filling the rest. */
+    private fun labelledLine(nameId: Int, value: TextView, labelColor: Int): LinearLayout = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(TextView(context).apply {
+            setText(nameId)
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(labelColor)
+            setPadding(context.dp(12), 0, 0, 0)
+            // The value's description already names the register.
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        addView(value, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
     }
 }

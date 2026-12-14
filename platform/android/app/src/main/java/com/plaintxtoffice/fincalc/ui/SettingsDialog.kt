@@ -3,24 +3,61 @@ package com.plaintxtoffice.fincalc.ui
 import android.app.AlertDialog
 import android.content.Context
 import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
 import android.widget.*
 import com.plaintxtoffice.fincalc.R
 import com.plaintxtoffice.fincalc.config.Settings
 import com.plaintxtoffice.fincalc.domains.calc.DecimalMath
 import java.util.Locale
 
-/** Edit presentation preferences, the input mode, and the history retention cap. */
-fun showSettings(context: Context, settings: Settings, save: (Settings) -> Unit) {
+/** The cap Settings saves: null when unlimited, otherwise the typed number kept within 1 to 10,000, or [current] when blank. */
+fun historyCap(typed: String, unlimited: Boolean, current: Int?): Int? {
+    if (unlimited) return null
+    val requested = typed.trim().toIntOrNull() ?: return current ?: 1000
+    return requested.coerceIn(1, 10000)
+}
+
+/** An open Settings dialog and its scrolling form, so the activity can reopen it at the same place. */
+class SettingsScreen(val dialog: AlertDialog, val scroll: ScrollView)
+
+/**
+ * Edit presentation preferences, the input mode, and the history retention cap. Each change applies at
+ * once; the history cap applies when Settings closes, so typing a number never trims history part way
+ * through. The last rows open Send Feedback and About. [scrollTo] restores the scroll position when the
+ * activity reopens Settings after an appearance change.
+ */
+fun showSettings(
+    context: Context,
+    settings: Settings,
+    save: (Settings) -> Unit,
+    openFeedback: () -> Unit,
+    openAbout: () -> Unit,
+    scrollTo: Int = 0,
+): SettingsScreen {
     val form = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(context.dp(20), context.dp(8), context.dp(20), 0)
     }
-    fun choices(label: String, options: List<String>, selection: Int): Spinner {
+    var current = settings
+    fun apply(updated: Settings) {
+        if (updated != current) { current = updated; save(updated) }
+    }
+    fun note(textId: Int) = TextView(context).apply {
+        setText(textId)
+        setPadding(0, context.dp(4), 0, context.dp(16))
+    }
+    fun choices(label: String, options: List<String>, selection: Int, chosen: (Int) -> Unit): Spinner {
         form.addView(TextView(context).apply { text = label })
         return Spinner(context).apply {
             adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, options)
             contentDescription = label
-            setSelection(selection)
+            setSelection(selection, false)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = chosen(position)
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
             form.addView(this)
         }
     }
@@ -30,27 +67,37 @@ fun showSettings(context: Context, settings: Settings, save: (Settings) -> Unit)
             DecimalMath.context.precision, DecimalMath.context.precision,
         )
     })
-    form.addView(TextView(context).apply {
-        setText(R.string.settings_precision_explanation)
-        setPadding(0, context.dp(4), 0, context.dp(16))
-    })
-    val places = choices(context.getString(R.string.settings_decimal_places),
+    form.addView(note(R.string.settings_precision_explanation))
+    choices(context.getString(R.string.settings_decimal_places),
         listOf(context.getString(R.string.settings_all_digits)) + (0..6).map { it.toString() },
-        settings.decimalPlaces?.plus(1) ?: 0)
-    form.addView(TextView(context).apply {
-        setText(R.string.settings_rounding_explanation)
-        setPadding(0, context.dp(4), 0, context.dp(16))
-    })
-    val mode = choices(context.getString(R.string.settings_input_mode),
+        settings.decimalPlaces?.plus(1) ?: 0) { position ->
+        apply(current.copy(decimalPlaces = if (position == 0) null else position - 1))
+    }
+    form.addView(note(R.string.settings_rounding_explanation))
+    choices(context.getString(R.string.settings_input_mode),
         listOf(context.getString(R.string.settings_input_mode_algebraic), context.getString(R.string.settings_input_mode_rpn)),
-        if (settings.inputMode == "rpn") 1 else 0)
-    form.addView(TextView(context).apply {
-        setText(R.string.settings_input_mode_explanation)
-        setPadding(0, context.dp(4), 0, context.dp(16))
-    })
-    val theme = choices(context.getString(R.string.settings_theme),
-        listOf(context.getString(R.string.settings_theme_dark), context.getString(R.string.settings_theme_light)),
-        if (settings.theme == "light") 1 else 0)
+        if (settings.inputMode == "rpn") 1 else 0) { position ->
+        apply(current.copy(inputMode = if (position == 1) "rpn" else "algebraic"))
+    }
+    form.addView(note(R.string.settings_input_mode_explanation))
+
+    // Appearance: one row of three choices, never a dropdown.
+    form.addView(TextView(context).apply { setText(R.string.settings_appearance) })
+    val appearance = RadioGroup(context).apply {
+        orientation = RadioGroup.HORIZONTAL
+        contentDescription = context.getString(R.string.settings_appearance)
+        setPadding(0, 0, 0, context.dp(16))
+    }
+    APPEARANCES.forEachIndexed { index, (name, title) ->
+        appearance.addView(RadioButton(context).apply {
+            id = View.generateViewId()
+            text = title
+            tag = name
+            isChecked = settings.theme == name
+        }, RadioGroup.LayoutParams(0, RadioGroup.LayoutParams.WRAP_CONTENT, 1f))
+    }
+    form.addView(appearance)
+
     val unlimited = Switch(context).apply { setText(R.string.settings_unlimited_history); isChecked = settings.maxHistoryEntries == null }
     form.addView(unlimited)
     form.addView(TextView(context).apply { setText(R.string.settings_history_limit) })
@@ -63,21 +110,34 @@ fun showSettings(context: Context, settings: Settings, save: (Settings) -> Unit)
     }
     form.addView(cap)
     unlimited.setOnCheckedChangeListener { _, checked -> cap.isEnabled = !checked }
-    val scroll = ScrollView(context).apply { addView(form) }
-    val dialog = AlertDialog.Builder(context).setTitle(R.string.settings_title).setView(scroll)
-        .setNegativeButton(R.string.action_cancel, null).setPositiveButton(R.string.action_save, null).create()
-    dialog.setOnShowListener {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val limit = if (unlimited.isChecked) null else cap.text.toString().toIntOrNull()
-            if (!unlimited.isChecked && (limit == null || limit !in 1..10000)) {
-                cap.error = context.getString(R.string.settings_history_limit_error)
-            } else {
-                save(Settings(if (places.selectedItemPosition == 0) null else places.selectedItemPosition - 1,
-                    if (theme.selectedItemPosition == 1) "light" else "dark", limit,
-                    if (mode.selectedItemPosition == 1) "rpn" else "algebraic"))
-                dialog.dismiss()
-            }
-        }
+    fun typedCap() = historyCap(cap.text.toString(), unlimited.isChecked, current.maxHistoryEntries)
+    appearance.setOnCheckedChangeListener { group, checkedId ->
+        val name = group.findViewById<RadioButton>(checkedId)?.tag as? String ?: return@setOnCheckedChangeListener
+        // Settings reopens in the new appearance, so the typed history limit is saved with it.
+        apply(current.copy(theme = name, maxHistoryEntries = typedCap()))
     }
+    form.addView(note(R.string.settings_history_limit_explanation))
+
+    val scroll = ScrollView(context).apply { addView(form) }
+    val dialog = AlertDialog.Builder(context).setTitle(R.string.settings_title)
+        .setView(scroll)
+        .setPositiveButton(R.string.action_done, null).create()
+    fun row(title: String, open: () -> Unit) = TextView(context).apply {
+        text = title
+        textSize = 17f
+        setTextColor(context.primaryTextColor())
+        minHeight = context.dp(48)
+        gravity = Gravity.CENTER_VERTICAL
+        val ripple = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        setOnClickListener { open() }
+    }
+    form.addView(row(context.getString(R.string.send_feedback), openFeedback))
+    form.addView(row(context.getString(R.string.about), openAbout))
+    // Done, Back, or a tap outside: the history cap applies as Settings closes.
+    dialog.setOnDismissListener { apply(current.copy(maxHistoryEntries = typedCap())) }
     dialog.show()
+    if (scrollTo > 0) scroll.post { scroll.scrollTo(0, scrollTo) }
+    return SettingsScreen(dialog, scroll)
 }

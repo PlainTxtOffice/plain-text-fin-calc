@@ -7,15 +7,16 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtGui import QAction
 
+from plain_text_fin_calc.ui.gui.dialogs.about_dialog import (
+    APP_NAME,
+    DISTRIBUTION,
+)
 from plain_text_fin_calc.ui.gui.feedback import add_feedback_action
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from PySide6.QtWidgets import QMainWindow, QMenu
-
-APP_NAME = "PlainTextFinCalc"
-DISTRIBUTION = "fin-calc"
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,7 @@ class MenuBarCallbacks:
     Parameters
     ----------
     export_history : Callable[[], None]
-        Export the history to CSV or a plain text tape.
+        Export the history to CSV or plain text.
     clear_history : Callable[[], None]
         Clear all history entries.
     open_settings : Callable[[], None]
@@ -110,7 +111,7 @@ def build_menu_bar(
 
     help_menu.addSeparator()
 
-    about_action = QAction("About", window)
+    about_action = QAction("About...", window)
     about_action.triggered.connect(callbacks.show_about)
     help_menu.addAction(about_action)
 

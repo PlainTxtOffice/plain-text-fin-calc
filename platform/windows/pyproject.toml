@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fin-calc"
-version = "0.1.0"
+version = "0.1.1"
 description = "Decimal-precision calculator with graphical, terminal, and command-line interfaces"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.14,<3.15"
 license = "MIT"
 authors = [{ name = "Tripp", email = "support@plaintxtoffice.com" }]
 license-files = ["LICENSE"]

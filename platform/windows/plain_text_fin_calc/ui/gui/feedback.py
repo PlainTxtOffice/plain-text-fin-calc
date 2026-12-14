@@ -33,23 +33,25 @@ from PySide6.QtWidgets import (
 )
 
 FEEDBACK_ADDRESS = "feedback@plaintxtoffice.com"
-CONTACT_URL = "https://plaintxtoffice.com/contact/"
+WEB_FORM_URL = "https://plaintxtoffice.com/feedback/"
 
 _EMAIL_FAILURE = (
-    "No email app is set up on this computer. Use Open Contact Form instead."
+    "No email app is set up on this computer. Use the Web Form instead."
 )
-_CONTACT_FAILURE = (
-    "The contact form couldn't be opened. Use Report a Bug or Request a "
+_WEB_FORM_FAILURE = (
+    "The web form couldn't be opened. Use Report a Bug or Request a "
     "Feature to write an email instead."
 )
 _INTRO = (
     "Found a problem or have an idea? Report a Bug and Request a Feature open "
     "a draft in your email app, addressed to Plain Text Office, with your app "
-    "version and Windows version filled in. Open Contact Form opens the "
-    "contact form in your browser. Nothing is sent unless you send it."
+    "version, how it was installed, and your Windows version filled in. Use "
+    "the Web Form opens the feedback form in your browser. Nothing is sent "
+    "unless you send it."
 )
-_BUG_HINT = "For a bug, include what you did and what happened."
+_BUG_HINT = "For a bug, please include what you did and what happened."
 _WORD_BITS = 16
+_NO_PACKAGE = 15700  # APPMODEL_ERROR_NO_PACKAGE: not a packaged app.
 _WORD_MASK = 0xFFFF
 
 
@@ -86,16 +88,47 @@ def format_system_summary(
     )
 
 
+def with_install_line(summary: str, install: str) -> str:
+    """Return the summary with an install line after its app line."""
+    app_line, _, rest = summary.partition("\n")
+    return f"{app_line}\nInstall: {install}\n{rest}"
+
+
+def install_kind() -> str:
+    """Return how this copy of the app was installed.
+
+    - ``Microsoft Store`` when Windows runs it as a packaged app.
+    - ``Installer`` for any other compiled build, and ``Source`` when the app
+      runs from its source code.
+    """
+    if "__compiled__" not in globals():
+        return "Source"
+    if has_package_identity():
+        return "Microsoft Store"
+    return "Installer"
+
+
+def has_package_identity() -> bool:
+    """Return True when Windows runs this process as a packaged (Store) app."""
+    if sys.platform != "win32":
+        return False
+    length = ctypes.c_uint32(0)
+    kernel32 = ctypes.WinDLL("kernel32")
+    result = kernel32.GetCurrentPackageFullName(ctypes.byref(length), None)
+    return result != _NO_PACKAGE
+
+
 def system_summary(app_name: str, distribution: str) -> str:
     """Return app and system facts that help reproduce a report."""
     release, build, _, _ = platform.win32_ver()
-    return format_system_summary(
+    summary = format_system_summary(
         app_name=app_name,
         version=app_version(distribution),
         windows_release=release or platform.release(),
         windows_build=build or platform.version(),
         runtime=f"{platform.machine()}, Qt {qVersion()}",
     )
+    return with_install_line(summary, install_kind())
 
 
 def feedback_mailto(app_name: str, kind: FeedbackKind, summary: str) -> str:
@@ -189,13 +222,13 @@ def open_feedback_email(
     return QDesktopServices.openUrl(QUrl(url, QUrl.ParsingMode.StrictMode))
 
 
-def open_contact_form() -> bool:
-    """Open the contact form in the browser; return False when it fails."""
-    return QDesktopServices.openUrl(QUrl(CONTACT_URL))
+def open_web_form() -> bool:
+    """Open the feedback web form in the browser; False when it fails."""
+    return QDesktopServices.openUrl(QUrl(WEB_FORM_URL))
 
 
 class FeedbackDialog(QDialog):
-    """Offer a bug report, a feature request, or the contact form.
+    """Offer a bug report, a feature request, or the web form.
 
     - Close after the email app or browser accepts the request; otherwise
       keep the dialog open and show what to try instead.
@@ -231,10 +264,10 @@ class FeedbackDialog(QDialog):
                 FeedbackKind.FEATURE_REQUEST,
             )
         )
-        contact = QPushButton("Open &Contact Form", self)
-        contact.setObjectName("feedbackContactFormButton")
-        contact.clicked.connect(self._open_contact_form)
-        layout.addWidget(contact)
+        web_form = QPushButton("Use the &Web Form", self)
+        web_form.setObjectName("feedbackWebFormButton")
+        web_form.clicked.connect(self._open_web_form)
+        layout.addWidget(web_form)
         self.error_label = QLabel(self)
         self.error_label.setObjectName("feedbackError")
         self.error_label.setWordWrap(True)
@@ -255,8 +288,8 @@ class FeedbackDialog(QDialog):
         opened = open_feedback_email(self._app_name, self._distribution, kind)
         self._finish(opened=opened, failure=_EMAIL_FAILURE)
 
-    def _open_contact_form(self) -> None:
-        self._finish(opened=open_contact_form(), failure=_CONTACT_FAILURE)
+    def _open_web_form(self) -> None:
+        self._finish(opened=open_web_form(), failure=_WEB_FORM_FAILURE)
 
     def _finish(self, *, opened: bool, failure: str) -> None:
         if opened:

@@ -59,23 +59,24 @@ The local [LICENSE](LICENSE) is a distribution copy of the
 [repository license](../../LICENSE). Keep them identical when changing
 licensing.
 
-## Build the portable executable
+## Build Your Own Copy
 
-With the project installed in `.venv` and the Microsoft Visual C++ build
-tools installed, run these commands from `platform/windows/`.
+Releases ship as a signed installer only. To build your own program instead,
+install the project in `.venv` and the Microsoft Visual C++ build tools, then
+run these commands from `platform/windows/`.
 
 ```powershell
-.venv/Scripts/python.exe -m pip install "nuitka==4.2.2" zstandard
-./scripts/nuitka/onefile.ps1
+.venv/Scripts/python.exe -m pip install "nuitka==4.2.2"
+./scripts/nuitka/standalone.ps1
 ```
 
-The script writes `build/onefile/PlainTextFinCalc.exe`. Copy that file
-to run the calculator on another Windows machine. On first use, the app
-creates `fin-calc-data/` beside the executable if the folder is writable.
+The script writes the program folder `build/standalone/main.dist/`. Run
+`PlainTextFinCalc.exe` from that folder. Like the installed app, it keeps its
+data in `%LOCALAPPDATA%\fin-calc\`.
 
 ## Feedback
 
 Send bug reports and feature requests to
 [feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com) or through the
-[contact form](https://plaintxtoffice.com/contact/), or choose **Help** >
-**Send Feedback...** in the app.
+[feedback form](https://plaintxtoffice.com/feedback/), or choose
+**Help** > **Send Feedback...** in the app.

@@ -1,8 +1,9 @@
 # Google Play listing assets
 
-The screenshots were prepared for Fin Calc on 2026-10-23, before the app was
-renamed, and show the former name; replace them before the next listing
-update. The feature graphic was remade on 2026-12-06 with the name
+The screenshots were retaken on 2026-12-14 from the current app on a phone-sized
+emulator screen (411 dp wide). They show the History, Send Feedback, and
+Settings buttons, a named session in portrait, and the title PlainTextFinCalc
+in landscape. The feature graphic was remade on 2026-12-06 with the name
 PlainTextFinCalc.
 
 <!-- Compact table formatting matches the repository's rumdl configuration. -->

@@ -1,7 +1,6 @@
 package com.plaintxtoffice.fincalc
 
 import android.app.AlertDialog
-import androidx.core.net.toUri
 import androidx.core.widget.doAfterTextChanged
 import android.os.Bundle
 import android.view.ContextThemeWrapper
@@ -27,6 +26,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var calculator: CalculatorView
     private var shownTheme: String? = null
     private var shownMode: String? = null
+    private var settingsScreen: SettingsScreen? = null
     private val export = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) model.export(uri)
     }
@@ -64,7 +64,17 @@ class MainActivity : ComponentActivity() {
     private fun render(state: ScreenState) {
         val settings = state.stored.settings
         // The keypad and display differ by input mode, so a mode change rebuilds the views like a theme change.
-        if (shownTheme != settings.theme || shownMode != settings.inputMode) buildViews(settings.theme, settings.inputMode)
+        // System appearance follows the device; a device change restarts the activity, which renders again.
+        val palette = resolvedTheme(settings.theme, deviceIsDark())
+        val paletteChanged = shownTheme != null && shownTheme != palette
+        if (shownTheme != palette || shownMode != settings.inputMode) buildViews(palette, settings.inputMode)
+        // An open Settings dialog keeps its old colours, so reopen it in the new appearance at the same place.
+        val open = settingsScreen
+        if (paletteChanged && open != null && open.dialog.isShowing) {
+            val position = open.scroll.scrollY
+            open.dialog.dismiss()
+            openSettings(position)
+        }
         tapeTitle.text = state.stored.activeSession?.name ?: getString(R.string.app_name)
         calculator.render(state)
     }
@@ -75,6 +85,17 @@ class MainActivity : ComponentActivity() {
         val colors = ThemeColors.forName(this, theme)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(colors.background) }
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        fun barButton(icon: Int, label: Int, onClick: (ImageButton) -> Unit) = ImageButton(this).apply {
+            setImageResource(icon)
+            imageTintList = android.content.res.ColorStateList.valueOf(colors.text)
+            contentDescription = getString(label)
+            tooltipText = getString(label)
+            background = pressable(colors.surface, colors.text)
+            setOnClickListener { onClick(this) }
+        }
+        // No Send Feedback button here: for this calculator it lives only in Settings and About (owner's choice).
+        bar.addView(barButton(R.drawable.ic_history, R.string.history_button) { showHistoryMenu(it) },
+            LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(12) })
         tapeTitle = TextView(this).apply {
             textSize = 22f
             setTextColor(colors.text)
@@ -84,11 +105,8 @@ class MainActivity : ComponentActivity() {
         }
         bar.addView(tapeTitle,
             LinearLayout.LayoutParams(0, dp(48), 1f))
-        bar.addView(Button(this).apply {
-            text = "⋮"; textSize = 24f; contentDescription = "More options"
-            setTextColor(colors.text); background = pressable(colors.surface, colors.text)
-            setOnClickListener { showMenu(this) }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        bar.addView(barButton(R.drawable.ic_settings, R.string.settings_button) { openSettings() },
+            LinearLayout.LayoutParams(dp(48), dp(48)))
         root.addView(bar)
         calculator = CalculatorView(this, colors, inputMode, model::press, model::reuse)
         root.addView(calculator, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -118,30 +136,34 @@ class MainActivity : ComponentActivity() {
         input.doAfterTextChanged { start.isEnabled = !it.isNullOrBlank() }
     }
 
-    private fun showMenu(anchor: Button) {
+    private fun dialogContext() = ContextThemeWrapper(this, dialogTheme(shownTheme))
+    private val build: Long get() = BuildConfig.VERSION_CODE.toLong()
+
+    private fun openSettings(scrollTo: Int = 0) {
         if (!model.current.ready) return
-        val context = ContextThemeWrapper(this, dialogTheme(shownTheme))
+        val context = dialogContext()
+        settingsScreen = showSettings(context, model.current.stored.settings, model::updateSettings,
+            openFeedback = { context.sendFeedback(BuildConfig.VERSION_NAME, build) },
+            openAbout = { context.showAbout(BuildConfig.VERSION_NAME, build) },
+            scrollTo = scrollTo)
+    }
+
+    /** Sessions, exports, and clearing the tape. */
+    private fun showHistoryMenu(anchor: ImageButton) {
+        if (!model.current.ready) return
+        val context = dialogContext()
         PopupMenu(context, anchor).apply {
             menu.add(R.string.start_session).setOnMenuItemClickListener { promptSessionName(context); true }
             if (model.current.stored.activeSession != null) {
                 menu.add(R.string.end_session).setOnMenuItemClickListener { model.setTapeSession(null); true }
             }
-            menu.add(R.string.export_text).setOnMenuItemClickListener { exportText.launch("tape.txt"); true }
-            listOf("Settings", "Export History", "Clear History", "Send Feedback", "Privacy Policy", "About").forEach { menu.add(it) }
-            setOnMenuItemClickListener { item ->
-                when (item.title) {
-                    "Settings" -> showSettings(context, model.current.stored.settings, model::updateSettings)
-                    "Export History" -> export.launch("plain-text-fin-calc-history.csv")
-                    "Send Feedback" -> context.sendFeedback(BuildConfig.VERSION_NAME)
-                    "Privacy Policy" -> context.openLink(PRIVACY_POLICY_URL.toUri(), "Privacy Policy")
-                    "Clear History" -> AlertDialog.Builder(context).setTitle("Clear History?")
-                        .setMessage("Remove all saved calculations from this device?")
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Clear") { _, _ -> model.clearHistory() }.show()
-                    "About" -> AlertDialog.Builder(context).setTitle("PlainTextFinCalc ${BuildConfig.VERSION_NAME}")
-                        .setMessage("Decimal calculator by Plain Text Office.\n\nTap a tape result to reuse its full precision. Use log ( … ) for base-10 logarithms.\n\nOpen source under the MIT License · Copyright 2026 Plain Text Office LLC")
-                        .setPositiveButton("OK", null).show()
-                }
+            menu.add(R.string.export_text).setOnMenuItemClickListener { exportText.launch("plain-text-fin-calc-history.txt"); true }
+            menu.add("Export CSV").setOnMenuItemClickListener { export.launch("plain-text-fin-calc-history.csv"); true }
+            menu.add("Clear History").setOnMenuItemClickListener {
+                AlertDialog.Builder(context).setTitle("Clear History?")
+                    .setMessage("Remove all saved calculations from this device?")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Clear") { _, _ -> model.clearHistory() }.show()
                 true
             }
             show()

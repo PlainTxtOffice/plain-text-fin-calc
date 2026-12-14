@@ -1,4 +1,4 @@
-"""About and Keyboard Shortcuts dialogs."""
+"""App version and the Keyboard Shortcuts dialog."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from plain_text_fin_calc.config.settings import InputMode
 
 # Keep in sync with [project] version in platform/windows/pyproject.toml.
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 
 SHORTCUTS_TEXT = (
     "Enter / Return — evaluate the expression\n"
@@ -31,23 +31,6 @@ RPN_SHORTCUTS_TEXT = (
     "D — drop X\n"
     "Digits and operators (0-9 . + - * / ^) — press keypad buttons"
 )
-
-
-def show_about(parent: QWidget) -> None:
-    """Show the About dialog.
-
-    Parameters
-    ----------
-    parent : QWidget
-        Parent window for the modal dialog.
-
-    """
-    QMessageBox.about(
-        parent,
-        "About PlainTextFinCalc",
-        f"PlainTextFinCalc {APP_VERSION}\n\n"
-        "A Decimal-based desktop calculator with a persistent tape.",
-    )
 
 
 def show_shortcuts(

@@ -2,6 +2,7 @@
     <string name="app_name">PlainTextFinCalc</string>
     <string name="history_empty">Results appear here.\nTap one to reuse it.</string>
     <string name="history_description">Calculation history. Tap a result to reuse it.</string>
+    <string name="history_heading">History</string>
     <string name="history_result">= %1$s</string>
     <string name="history_entry_description">%1$s equals %2$s. Tap to reuse.</string>
     <string name="settings_title">Settings</string>
@@ -17,13 +18,11 @@
     <string name="settings_input_mode_algebraic">Algebraic</string>
     <string name="settings_input_mode_rpn">RPN (reverse Polish notation)</string>
     <string name="settings_input_mode_explanation">In RPN mode, numbers go onto a stack with ENTER and each operator uses the last two numbers. Changing the input mode clears the number being entered and the stack. History is kept.</string>
-    <string name="settings_theme">Theme</string>
-    <string name="settings_theme_dark">Dark</string>
-    <string name="settings_theme_light">Light</string>
+    <string name="settings_appearance">Appearance</string>
     <string name="settings_unlimited_history">Unlimited history</string>
     <string name="settings_history_limit">Maximum history entries (1–10,000)</string>
     <string name="settings_history_limit_description">Maximum history entries</string>
-    <string name="settings_history_limit_error">Enter a whole number from 1 to 10,000</string>
+    <string name="settings_history_limit_explanation">The oldest calculations are removed first. A new limit applies when you close Settings.</string>
     <!-- RPN keypad. The swap label is x, a left-right arrow kept as a text glyph (U+FE0E), y. -->
     <string name="key_swap" translatable="false">x&#x2194;&#xFE0E;y</string>
     <string name="key_swap_description">Swap X and Y</string>
@@ -31,13 +30,17 @@
     <string name="key_drop_description">Drop</string>
     <string name="key_enter">ENTER</string>
     <string name="key_enter_description">Enter</string>
-    <string name="rpn_y_value">Y: %1$s</string>
-    <string name="rpn_y_empty">Y:</string>
+    <!-- Register names shown at the start of the RPN display lines. -->
+    <string name="rpn_x_label" translatable="false">X</string>
+    <string name="rpn_y_label" translatable="false">Y</string>
     <string name="rpn_x_description">X register, %1$s</string>
     <string name="rpn_y_description">Y register, %1$s</string>
     <string name="rpn_y_description_empty">Y register, empty</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="send_feedback">Send Feedback</string>
+    <string name="about">About</string>
+    <string name="settings_button">Settings</string>
+    <string name="history_button">History</string>
     <string name="start_session">Start Session…</string>
     <string name="end_session">End Session</string>
     <string name="session_name">Session name</string>

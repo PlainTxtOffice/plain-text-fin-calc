@@ -11,8 +11,6 @@ from pathlib import Path
 from plain_text_fin_calc.config.path_handler import (
     APP_DATA_DIR_NAME,
     LOGS_DIR,
-    ROOT_DIR,
-    STORAGE_MODE,
 )
 
 MAX_LOG_BYTES = 1_000_000
@@ -120,8 +118,3 @@ def configure_logging(project_name: str | None = None) -> None:
         },
     }
     logging.config.dictConfig(config)
-    if STORAGE_MODE == "portable-fallback":
-        logging.getLogger(__name__).warning(
-            "Portable folder is not writable; using %s",
-            ROOT_DIR,
-        )

@@ -1,8 +1,8 @@
 # PlainTextFinCalc for Android
 
 Native Kotlin calculator with decimal arithmetic, reusable calculation history,
-light/dark themes, display precision settings, an optional RPN input mode, and
-CSV export.
+System, Light, and Dark appearance, display precision settings, an optional RPN
+input mode, and CSV export.
 
 ## Build and run
 
@@ -42,22 +42,33 @@ Settings also offer an RPN (reverse Polish notation) input mode under
 0.5.0. In RPN mode the keypad
 has **ENTER**, **x↔y** (swap), and **DROP** in place of **=** and the
 parentheses. Type a number, tap **ENTER**, type the next number, and tap an
-operator: `3 ENTER 4 +` gives 7. The display shows the X register with a
-**Y:** line for the Y register above it; the stack holds four numbers. **±**
+operator: `3 ENTER 4 +` gives 7. The display shows the X register, labeled
+**X**, with a line labeled **Y** for the Y register above it; the stack holds
+four numbers. **±**
 changes the sign of the number being typed or of X. **C** clears the number
 being typed, or the whole stack when none is being typed. Each operator and
-**log** adds a line to the tape as the equivalent expression and result, such
+**log** adds a line to the history as the equivalent expression and result, such
 as `3 + 4` and `= 7`. Tapping a saved result puts it on the stack. A key that
 needs more numbers than the stack holds shows `Too few operands`. Changing the
 input mode clears the number being entered and the stack; history is kept.
 
-The **⋮** menu contains Settings, Export History, Clear History, Send
-Feedback, Privacy Policy, and About. Send Feedback offers two choices for bug
-reports and feature requests: Email drafts a message to
-`feedback@plaintxtoffice.com`, ending with the app version, Android version, and
-device model, and Contact form opens `https://plaintxtoffice.com/contact/` in a
-browser. Privacy
-Policy opens the Plain Text Office privacy policy in a browser.
+The layout follows the window's size, not the device's orientation. Phones
+show the history above the display and keypad, or beside them on their side.
+A tablet held upright keeps that order with a taller keypad. A window at least
+840 dp wide and 480 dp high, such as a tablet on its side, shows the display
+and keypad on the left and a History panel on the right, starting from the top
+with new results added underneath. Tablet layouts use text a quarter larger.
+
+The top bar has two buttons. **History** (clock icon) holds Start Session,
+End Session, Export Text, Export CSV, and Clear History. **Settings** (gear
+icon) opens Settings, which saves each change as you make it and ends with Send
+Feedback and About rows. About shows the version and build, and links to the website,
+privacy policy, terms of service, user manual, and Send Feedback.
+
+Send Feedback offers three choices: Report a Bug and Request a Feature draft a
+message to `feedback@plaintxtoffice.com`, ending with the app version and
+build, Android version, and device model, and Use the Web Form opens
+`https://plaintxtoffice.com/feedback/` in a browser.
 Settings provide full precision or 0–6 decimal places, the input mode,
 light/dark appearance, and a history limit of 1–10,000 entries or Unlimited.
 Export opens Android's
@@ -119,15 +130,15 @@ project does not include store submission credentials or upload automation.
 - `config/`: settings values.
 - `adapters/`: JSON persistence and CSV output.
 - `application/`: calculator sessions and background Android lifecycle state.
-- `ui/`: keypad, tape, settings, and visual presentation.
+- `ui/`: keypad, history, settings, and visual presentation.
 - `MainActivity.kt`: activity lifecycle and document picker integration.
 
 ## Feedback
 
-Send bug reports and feature requests with **⋮** > **Send Feedback** in the app,
-by email to [feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com),
-or through the
-[contact form](https://plaintxtoffice.com/contact/).
+Send bug reports and feature requests with **Send Feedback** in the app's
+Settings or About screen, by email to
+[feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com), or through
+the [feedback form](https://plaintxtoffice.com/feedback/).
 
 ## License
 

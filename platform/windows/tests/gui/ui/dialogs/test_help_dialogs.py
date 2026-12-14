@@ -27,22 +27,6 @@ def test_version_matches_pyproject():
     assert help_dialogs.APP_VERSION == data["project"]["version"]
 
 
-def test_show_about_includes_name_and_version(monkeypatch):
-    _app()
-    captured: dict[str, str] = {}
-
-    def fake_about(parent, title, text):
-        captured["title"] = title
-        captured["text"] = text
-
-    monkeypatch.setattr(help_dialogs.QMessageBox, "about", fake_about)
-    help_dialogs.show_about(QWidget())
-
-    assert captured["title"] == "About PlainTextFinCalc"
-    assert captured["text"].startswith("PlainTextFinCalc ")
-    assert help_dialogs.APP_VERSION in captured["text"]
-
-
 def test_show_shortcuts_lists_key_bindings(monkeypatch):
     _app()
     captured: dict[str, str] = {}

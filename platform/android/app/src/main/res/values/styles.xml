@@ -24,8 +24,14 @@
         <item name="android:textColorPrimary">@color/light_text_primary</item>
         <item name="android:textColorSecondary">@color/light_muted</item>
     </style>
+    <!-- Dialog buttons keep their Title Case labels ("Cancel", "Start Session…"):
+         labels are never shown in all capitals. -->
+    <style name="AppDialogButton" parent="android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+    </style>
     <!-- Menus and dialogs opened from the calculator. -->
     <style name="AppDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:buttonBarButtonStyle">@style/AppDialogButton</item>
         <item name="android:colorBackgroundFloating">@color/dark_surface</item>
         <item name="android:colorAccent">@color/dark_accent</item>
         <item name="android:colorControlNormal">@color/dark_muted</item>
@@ -33,6 +39,7 @@
         <item name="android:textColorSecondary">@color/dark_muted</item>
     </style>
     <style name="AppDialog.Light" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:buttonBarButtonStyle">@style/AppDialogButton</item>
         <item name="android:colorBackgroundFloating">@color/light_surface</item>
         <item name="android:colorAccent">@color/light_accent</item>
         <item name="android:colorControlNormal">@color/light_muted</item>

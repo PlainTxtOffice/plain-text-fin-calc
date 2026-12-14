@@ -70,7 +70,7 @@ def test_mailto_names_feature_requests_and_encodes_reserved_characters() -> None
 
 
 def test_version_comes_from_installed_metadata() -> None:
-    assert feedback.app_version("fin-calc") == "0.1.0"
+    assert feedback.app_version("fin-calc") == "0.1.1"
     assert feedback.app_version("no-such-distribution") == "unknown"
 
 
@@ -83,17 +83,17 @@ def test_bug_button_drafts_email_and_closes(opened) -> None:
     assert len(opened) == 1
     query = parse_qs(urlsplit(opened[0]).query)
     assert query["subject"] == ["Fin Calc bug report (Windows)"]
-    assert query["body"][0].startswith("\r\n\r\nFin Calc 0.1.0\r\nWindows ")
+    assert query["body"][0].startswith("\r\n\r\nFin Calc 0.1.1\r\nInstall: Source\r\nWindows ")
     assert dialog.result() == feedback.FeedbackDialog.DialogCode.Accepted
 
 
-def test_contact_button_opens_contact_form(opened) -> None:
+def test_web_form_button_opens_feedback_form(opened) -> None:
     _app()
     dialog = feedback.FeedbackDialog("Fin Calc", "fin-calc")
 
-    dialog.findChild(QPushButton, "feedbackContactFormButton").click()
+    dialog.findChild(QPushButton, "feedbackWebFormButton").click()
 
-    assert opened == [feedback.CONTACT_URL]
+    assert opened == ["https://plaintxtoffice.com/feedback/"]
     assert dialog.result() == feedback.FeedbackDialog.DialogCode.Accepted
 
 
@@ -106,17 +106,17 @@ def test_missing_email_app_shows_alternative(monkeypatch) -> None:
     dialog.findChild(QPushButton, "feedbackRequestFeatureButton").click()
 
     assert not dialog.error_label.isHidden()
-    assert "Open Contact Form" in dialog.error_label.text()
+    assert "Use the Web Form" in dialog.error_label.text()
     assert dialog.result() == feedback.FeedbackDialog.DialogCode.Rejected
 
 
-def test_failed_contact_form_suggests_email(monkeypatch) -> None:
+def test_failed_web_form_suggests_email(monkeypatch) -> None:
     """When the browser fails the dialog stays open and offers email."""
     _app()
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: False)
     dialog = feedback.FeedbackDialog("Fin Calc", "fin-calc")
 
-    dialog.findChild(QPushButton, "feedbackContactFormButton").click()
+    dialog.findChild(QPushButton, "feedbackWebFormButton").click()
 
     assert not dialog.error_label.isHidden()
     assert "Report a Bug" in dialog.error_label.text()
@@ -151,7 +151,7 @@ def test_help_menu_offers_feedback_before_about(monkeypatch) -> None:
         "Keyboard Shortcuts",
         "Send &Feedback...",
         "-",
-        "About",
+        "About...",
     ]
 
     parts.feedback_action.trigger()

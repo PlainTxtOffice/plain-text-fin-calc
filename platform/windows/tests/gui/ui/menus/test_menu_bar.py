@@ -50,7 +50,7 @@ def test_help_menu_contains_about_and_shortcuts():
     _window, parts = _build(calls)
 
     help_actions = [a.text() for a in parts.help_menu.actions()]
-    assert "About" in help_actions
+    assert "About..." in help_actions
     assert "Keyboard Shortcuts" in help_actions
 
 

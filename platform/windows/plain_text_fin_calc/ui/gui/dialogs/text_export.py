@@ -48,7 +48,7 @@ class TextExportSettings(QGroupBox):
         self._times.setChecked(options.entry_times)
         self._preview = QPlainTextEdit()
         self._preview.setReadOnly(True)
-        self._preview.setAccessibleName("Tape preview")
+        self._preview.setAccessibleName("History preview")
         self._preview.setPlaceholderText("History is empty.")
         layout = QVBoxLayout(self)
         layout.addWidget(self._dates)

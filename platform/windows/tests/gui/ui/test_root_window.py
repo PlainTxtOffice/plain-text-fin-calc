@@ -9,11 +9,13 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from plain_text_fin_calc.adapters.settings_store import load_settings
 from plain_text_fin_calc.domains.calc.history import History, HistoryEntry
 from plain_text_fin_calc.config.settings import Settings
+from plain_text_fin_calc.domains.calc.text_tape import TextTapeFormat
+from plain_text_fin_calc.ui.gui.dialogs.text_export import TextExportSettings
 from plain_text_fin_calc.ui.gui.views.theme import get_theme
 from plain_text_fin_calc.ui.gui.views import root_window
 
@@ -99,7 +101,7 @@ def test_export_history_action_writes_selected_csv(
         select_export_path,
     )
     monkeypatch.setattr(root_window, "write_history_csv", write_export)
-    window = root_window.RootWindow(history)
+    window = root_window.RootWindow(history, settings=Settings(theme="dark"))
 
     window._menus.export_history_action.trigger()
 
@@ -120,7 +122,7 @@ def test_settings_preview_and_text_export_after_restart(monkeypatch, tmp_path):
     monkeypatch.setattr(root_window, "HISTORY_FILE", tmp_path / "history.json")
     monkeypatch.setattr(
         root_window.QFileDialog, "getSaveFileName",
-        lambda *_: (str(path), "Plain Text Tape (*.txt)"),
+        lambda *_: (str(path), "Plain Text History (*.txt)"),
     )
     ts = datetime(2026, 11, 22, 9, 14).astimezone(UTC)
     history = History([HistoryEntry(str(i), str(i), ts) for i in range(6)])
@@ -186,7 +188,7 @@ def test_text_export_checks_existing_file_after_adding_suffix(monkeypatch, tmp_p
     target.write_bytes(b"existing tape")
     monkeypatch.setattr(
         root_window.QFileDialog, "getSaveFileName",
-        lambda *_: (str(path), "Plain Text Tape (*.txt)"),
+        lambda *_: (str(path), "Plain Text History (*.txt)"),
     )
 
     def decline_replace(_parent, _title, message, *_):
@@ -337,6 +339,30 @@ def test_display_restyle_uses_theme_colors():
     window.close()
 
 
+def test_windows_mode_change_restyles_only_under_system(monkeypatch):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QStyleHints
+
+    _app()
+    scheme = {"now": Qt.ColorScheme.Light}
+    monkeypatch.setattr(QStyleHints, "colorScheme", lambda _hints: scheme["now"])
+    window = root_window.RootWindow(History(), settings=Settings(theme="system"))
+    label = window._display._expression_label
+    assert get_theme("light").display_bg in label.styleSheet()
+
+    scheme["now"] = Qt.ColorScheme.Dark
+    window._on_system_scheme_changed(Qt.ColorScheme.Dark)
+    assert get_theme("dark").display_bg in label.styleSheet()
+
+    window._settings = Settings(theme="light")
+    window._apply_theme_styles()
+    window._on_system_scheme_changed(Qt.ColorScheme.Dark)
+    assert get_theme("light").display_bg in label.styleSheet()
+    window.close()
+    window._settings = Settings(theme="dark")
+    window._apply_theme_styles()  # restore the shared app palette
+
+
 def _history_with_one_entry() -> History:
     history = History()
     history.append(
@@ -431,7 +457,7 @@ def test_named_session_export_after_restart(monkeypatch, tmp_path):
     monkeypatch.setattr(root_window.QInputDialog, "getText", lambda *_: (" Job ", True))
     monkeypatch.setattr(
         root_window.QFileDialog, "getSaveFileName",
-        lambda *_: (str(text_file), "Plain Text Tape (*.txt)"),
+        lambda *_: (str(text_file), "Plain Text History (*.txt)"),
     )
     window = root_window.RootWindow(_history_with_one_entry())
     for number in ("2", "3"):
@@ -453,3 +479,45 @@ def test_named_session_export_after_restart(monkeypatch, tmp_path):
     assert window._tape._results == ["2", "2", "3"]
     assert load_settings(settings_file).active_session is None
     window.close()
+
+
+def test_main_window_has_no_feedback_button_but_help_menu_keeps_it():
+    # The owner's decision of 2026-12-14: Send Feedback lives in Settings,
+    # About, and the Help menu, not on the main window.
+    _app()
+    window = root_window.RootWindow(History())
+    labels = [button.text() for button in window.findChildren(QPushButton)]
+    assert not [label for label in labels if "Feedback" in label]
+    assert window._menus.feedback_action.text() == "Send &Feedback..."
+    window.close()
+
+def test_history_dialogs_say_history_not_tape(monkeypatch, tmp_path):
+    _app()
+    monkeypatch.setattr(root_window, "SETTINGS_FILE", tmp_path / "settings.json")
+    monkeypatch.setattr(root_window, "HISTORY_FILE", tmp_path / "history.json")
+    filters: list[str] = []
+    questions: list[str] = []
+
+    def save_dialog(_parent, _title, _path, file_filter):
+        filters.append(file_filter)
+        return "", ""
+
+    def ask(_parent, _title, text, *_buttons):
+        questions.append(text)
+        return root_window.QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(root_window.QFileDialog, "getSaveFileName", save_dialog)
+    monkeypatch.setattr(root_window.QMessageBox, "question", ask)
+    entry = HistoryEntry("1+1", "2", datetime(2026, 12, 14, 9, 0).astimezone(UTC))
+    window = root_window.RootWindow(History([entry]))
+
+    window._menus.export_history_action.trigger()
+    window._menus.clear_history_action.trigger()
+
+    assert filters == ["CSV Files (*.csv);;Plain Text History (*.txt)"]
+    assert questions == ["Clear all history?\n\nThis removes every saved calculation."]
+    assert len(window._history.entries) == 1
+    # A parent keeps Qt from freeing the panel while the test holds it.
+    panel = TextExportSettings(TextTapeFormat(), [entry])
+    panel.setParent(window)
+    assert panel._preview.accessibleName() == "History preview"

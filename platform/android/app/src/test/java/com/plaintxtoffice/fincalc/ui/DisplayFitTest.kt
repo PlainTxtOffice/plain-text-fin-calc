@@ -33,6 +33,40 @@ class DisplayFitTest {
         assertEquals(6.4f, fitted(100f, 0.5f), 0.001f)
     }
 
+    /**
+     * Digits in the system font with tabular figures are about 0.56 em wide. A 360dp phone leaves about 296dp
+     * for a tape result and 312dp for the main display.
+     */
+    private val digitEm = 0.56f
+
+    @Test fun shortTapeResultsKeepTheirFullSize() {
+        val width = "= 1,234.56".length * DisplayFit.TAPE_RESULT_SP * digitEm
+        assertEquals(DisplayFit.TAPE_RESULT_SP,
+            DisplayFit.fittedTextSp(width, 296f, DisplayFit.TAPE_RESULT_SP, DisplayFit.LINE_MIN_SCALE), 0f)
+    }
+
+    /** "= -1234.567890123456789012345678": a 28-digit result with sign and point, the longest the engine gives. */
+    @Test fun longestTapeResultFitsANarrowPhoneAboveHalfSize() {
+        val width = "= -1234.567890123456789012345678".length * DisplayFit.TAPE_RESULT_SP * digitEm
+        val size = DisplayFit.fittedTextSp(width, 296f, DisplayFit.TAPE_RESULT_SP, DisplayFit.LINE_MIN_SCALE)
+        assertTrue(size < DisplayFit.TAPE_RESULT_SP)
+        assertTrue(size > DisplayFit.TAPE_RESULT_SP * DisplayFit.LINE_MIN_SCALE)
+        assertTrue(width * size / DisplayFit.TAPE_RESULT_SP <= 296f)
+    }
+
+    /** 2500 × (1 + 0.045) ^ 10 gives a 31-character result, which wrapped on a 360dp phone before fitting. */
+    @Test fun longDisplayResultFitsANarrowPhoneAboveHalfSize() {
+        val text = "3882.423554332242811582055665"
+        val fullSp = DisplayFit.displayTextSp(text.length, compact = false)
+        val size = DisplayFit.fittedTextSp(text.length * fullSp * digitEm, 312f, fullSp, DisplayFit.LINE_MIN_SCALE)
+        assertTrue(size < fullSp)
+        assertTrue(size > fullSp * DisplayFit.LINE_MIN_SCALE)
+    }
+
+    @Test fun lineStopsShrinkingAtHalfSize() {
+        assertEquals(10f, DisplayFit.fittedTextSp(5000f, 296f, DisplayFit.TAPE_RESULT_SP, DisplayFit.LINE_MIN_SCALE), 0.001f)
+    }
+
     @Test fun onlyRpnInAShortLandscapeWindowIsCompact() {
         assertTrue(DisplayFit.compact(rpn = true, landscape = true, screenHeightDp = 336))
         assertTrue(DisplayFit.compact(rpn = true, landscape = true, screenHeightDp = 411))

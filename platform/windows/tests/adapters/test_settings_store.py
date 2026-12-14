@@ -28,10 +28,21 @@ class TestLoadSettings:
         path.write_text("", encoding="utf-8")
         assert load_settings(path) == Settings()
 
-    def test_unknown_theme_falls_back_to_dark(self, tmp_path):
+    def test_unknown_theme_falls_back_to_system(self, tmp_path):
         path = tmp_path / "settings.json"
         path.write_text('{"theme": "neon"}', encoding="utf-8")
-        assert load_settings(path).theme == "dark"
+        assert load_settings(path).theme == "system"
+
+    def test_missing_theme_follows_system(self, tmp_path):
+        path = tmp_path / "settings.json"
+        path.write_text('{"decimal_places": 2}', encoding="utf-8")
+        assert load_settings(path).theme == "system"
+
+    def test_each_appearance_round_trips(self, tmp_path):
+        path = tmp_path / "settings.json"
+        for appearance in ("system", "light", "dark"):
+            write_settings(Settings(theme=appearance), path)
+            assert load_settings(path).theme == appearance
 
     def test_invalid_decimal_places_falls_back_to_none(self, tmp_path):
         path = tmp_path / "settings.json"

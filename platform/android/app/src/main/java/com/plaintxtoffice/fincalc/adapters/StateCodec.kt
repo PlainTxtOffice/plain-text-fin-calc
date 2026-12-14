@@ -37,7 +37,7 @@ object StateCodec {
         val cap = preferences.get("max_history_entries")
         val settings = Settings(
             bounded(preferences.get("decimal_places"), 0, 6),
-            if (preferences.get("theme")?.toString() == "\"light\"") "light" else "dark",
+            when (preferences.get("theme")?.toString()) { "\"light\"" -> "light"; "\"dark\"" -> "dark"; else -> "system" },
             if (cap?.isJsonNull == true) null else bounded(cap, 1, 10000) ?: 1000,
             if (preferences.get("input_mode")?.toString() == "\"rpn\"") "rpn" else "algebraic",
         )

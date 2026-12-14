@@ -86,7 +86,7 @@ class CalculatorSession(initial: StoredState, private val save: (StoredState) ->
     fun updateSettings(settings: Settings) {
         require(settings.decimalPlaces == null || settings.decimalPlaces in 0..6)
         require(settings.maxHistoryEntries == null || settings.maxHistoryEntries in 1..10000)
-        require(settings.theme in setOf("dark", "light"))
+        require(settings.theme in setOf("system", "light", "dark"))
         require(settings.inputMode in setOf("algebraic", "rpn"))
         val modeChanged = settings.inputMode != state.settings.inputMode
         commit(state.copy(settings = settings, history = trimHistory(state.history, settings.maxHistoryEntries)))

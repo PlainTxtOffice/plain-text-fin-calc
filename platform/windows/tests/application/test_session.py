@@ -26,6 +26,16 @@ def test_history_roundtrip_retains_precision_and_applies_cap(tmp_path):
     assert load_history(path).entries[0].expression == "2 + 2"
 
 
+def test_display_rounds_half_up_and_saves_full_result(tmp_path):
+    path = tmp_path / "history.json"
+    session = CalculatorSession(History(), Settings(decimal_places=2), path)
+    assert session.calculate("4.69 / 2") == "2.35"
+    assert session.calculate("-4.69 / 2") == "-2.35"
+    results = [entry.result for entry in load_history(path).entries]
+    assert results == ["2.345", "-2.345"]
+    assert session.calculate_rpn("4.69 2 /") == "2.35"
+
+
 def test_invalid_expression_does_not_write(tmp_path):
     path = tmp_path / "history.json"
     session = CalculatorSession(History(), Settings(), path)

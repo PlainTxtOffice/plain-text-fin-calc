@@ -37,7 +37,7 @@ class CalculatorModel(application: Application) : AndroidViewModel(application) 
             val store = StateStore(File(application.filesDir, "calculator.json"))
             var warning = ""
             val stored = try { store.load() } catch (error: Exception) {
-                Log.e("FinCalc", "Cannot load saved calculator state", error)
+                Log.e("PlainTextFinCalc", "Cannot load saved calculator state", error)
                 warning = "Could not load saved history and settings. Defaults are in use."
                 StoredState()
             }
@@ -58,7 +58,7 @@ class CalculatorModel(application: Application) : AndroidViewModel(application) 
     private fun submit(action: () -> Unit) {
         queue.execute {
             try { action(); publish() } catch (error: Exception) {
-                if (error is IOException) Log.e("FinCalc", "Storage operation failed", error)
+                if (error is IOException) Log.e("PlainTextFinCalc", "Storage operation failed", error)
                 publish(if (error is IOException) "Could not save. Your previous history is unchanged."
                     else error.message ?: "Calculation failed")
             }
@@ -85,7 +85,7 @@ class CalculatorModel(application: Application) : AndroidViewModel(application) 
             }
             publish("History exported.")
         } catch (error: Exception) {
-            Log.e("FinCalc", "History export failed", error)
+            Log.e("PlainTextFinCalc", "History export failed", error)
             publish("Could not export history. Choose another location and try again.")
         }
     }

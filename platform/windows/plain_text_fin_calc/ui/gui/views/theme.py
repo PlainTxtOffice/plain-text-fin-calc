@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from PySide6.QtGui import QColor, QIcon, QPalette
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPalette
 
 from plain_text_fin_calc.config.path_handler import ICON_FILE
 
@@ -85,6 +86,28 @@ _LIGHT = ThemeColors(
 THEMES: dict[str, ThemeColors] = {"dark": _DARK, "light": _LIGHT}
 
 
+def resolve_theme_name(name: str, scheme: Qt.ColorScheme | None = None) -> str:
+    """Return "dark" or "light" for an appearance setting.
+
+    - "light" and "dark" are returned as they are.
+    - "system", and any unknown name, follows Windows: dark when Windows is
+      in dark mode, otherwise light.
+
+    Parameters
+    ----------
+    name : str
+        Appearance setting: "system", "light", or "dark".
+    scheme : Qt.ColorScheme | None
+        The Windows color scheme; None reads it from the running app.
+
+    """
+    if name in THEMES:
+        return name
+    if scheme is None:
+        scheme = QGuiApplication.styleHints().colorScheme()
+    return "dark" if scheme == Qt.ColorScheme.Dark else "light"
+
+
 def get_theme(name: str) -> ThemeColors:
     """Return the named theme's colors, falling back to dark.
 
@@ -97,8 +120,8 @@ def get_theme(name: str) -> ThemeColors:
     return THEMES.get(name, _DARK)
 
 
-def apply_theme(app: QApplication, theme_name: str = "dark") -> None:
-    """Apply the named theme's palette and the window icon.
+def apply_theme(app: QApplication, theme_name: str = "system") -> None:
+    """Apply the appearance's palette and the window icon.
 
     Uses the Fusion style so every widget matches the theme colors
     used by the display and tape views.
@@ -108,10 +131,10 @@ def apply_theme(app: QApplication, theme_name: str = "dark") -> None:
     app : QApplication
         The running application.
     theme_name : str
-        Theme name ("dark" or "light"); unknown names fall back to dark.
+        Appearance: "system" (follows Windows), "light", or "dark".
 
     """
-    colors = get_theme(theme_name)
+    colors = get_theme(resolve_theme_name(theme_name))
     app.setStyle("Fusion")
 
     palette = QPalette()

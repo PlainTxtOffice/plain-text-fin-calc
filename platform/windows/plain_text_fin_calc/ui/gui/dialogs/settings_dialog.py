@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (
+    QButtonGroup,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -12,18 +13,31 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLabel,
+    QPushButton,
+    QRadioButton,
     QSpinBox,
     QVBoxLayout,
 )
 
-from plain_text_fin_calc.config.settings import Settings
+from plain_text_fin_calc.config.settings import (
+    DEFAULT_THEME,
+    THEMES,
+    Settings,
+    Theme,
+)
 from plain_text_fin_calc.domains.calc.formatting import MAX_DECIMAL_PLACES
 from plain_text_fin_calc.domains.calc.history import (
     DEFAULT_HISTORY_CAP,
     MAX_HISTORY_CAP,
     MIN_HISTORY_CAP,
 )
+from plain_text_fin_calc.ui.gui.dialogs.about_dialog import (
+    APP_NAME,
+    DISTRIBUTION,
+    show_about_dialog,
+)
 from plain_text_fin_calc.ui.gui.dialogs.text_export import TextExportSettings
+from plain_text_fin_calc.ui.gui.feedback import show_feedback_dialog
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -37,6 +51,12 @@ INPUT_MODE_EXPLANATION = (
     "the last two numbers. Changing the input mode clears the number being "
     "entered and the stack. History is kept."
 )
+
+APPEARANCE_LABELS: dict[Theme, str] = {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+}
 
 
 class SettingsDialog(QDialog):
@@ -82,12 +102,7 @@ class SettingsDialog(QDialog):
         self._input_mode_note = QLabel(INPUT_MODE_EXPLANATION)
         self._input_mode_note.setWordWrap(True)
 
-        self._theme_combo = QComboBox()
-        self._theme_combo.addItem("Dark", userData="dark")
-        self._theme_combo.addItem("Light", userData="light")
-        self._theme_combo.setCurrentIndex(
-            self._theme_combo.findData(settings.theme),
-        )
+        appearance_row = self._build_appearance_row(settings.theme)
 
         self._cap_spin = QSpinBox()
         self._cap_spin.setRange(MIN_HISTORY_CAP, MAX_HISTORY_CAP)
@@ -108,8 +123,10 @@ class SettingsDialog(QDialog):
         form.addRow("Decimal places:", self._precision_combo)
         form.addRow("Input mode:", self._input_mode_combo)
         form.addRow("", self._input_mode_note)
-        form.addRow("Theme:", self._theme_combo)
+        form.addRow("Appearance:", appearance_row)
         form.addRow("Max history entries:", cap_row)
+
+        help_row = self._build_help_row()
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok
@@ -127,7 +144,55 @@ class SettingsDialog(QDialog):
             self._session.name if self._session else None,
         )
         layout.addWidget(self._text_export)
+        layout.addLayout(help_row)
         layout.addWidget(buttons)
+
+    def _build_appearance_row(self, current: Theme) -> QHBoxLayout:
+        """Offer System, Light, and Dark as one row of round buttons.
+
+        - Never a dropdown (the owner's rule).
+        - System is chosen when the current value matches none.
+        - Each button is parented to the dialog at once: a parentless button
+          held only by a layout can be freed by Python while Qt still uses it.
+        """
+        self._appearance = QButtonGroup(self)
+        row = QHBoxLayout()
+        for key, label in APPEARANCE_LABELS.items():
+            choice = QRadioButton(label, self)
+            choice.setObjectName(f"appearance_{key}")
+            choice.setProperty("appearance", key)
+            choice.setChecked(key == current)
+            self._appearance.addButton(choice)
+            row.addWidget(choice)
+        row.addStretch()
+        if self._appearance.checkedButton() is None:
+            self._appearance.buttons()[0].setChecked(True)
+        return row
+
+    def _build_help_row(self) -> QHBoxLayout:
+        """Offer Send Feedback and About, as every app's settings do."""
+        self._feedback_button = QPushButton("Send &Feedback...", self)
+        self._feedback_button.setObjectName("settingsFeedbackButton")
+        self._feedback_button.clicked.connect(
+            lambda: show_feedback_dialog(self, APP_NAME, DISTRIBUTION),
+        )
+        self._about_button = QPushButton("&About...", self)
+        self._about_button.setObjectName("settingsAboutButton")
+        self._about_button.clicked.connect(lambda: show_about_dialog(self))
+        row = QHBoxLayout()
+        row.addWidget(self._feedback_button)
+        row.addWidget(self._about_button)
+        row.addStretch()
+        return row
+
+    def selected_appearance(self) -> Theme:
+        """Return the chosen appearance, "system" if none is chosen."""
+        chosen = self._appearance.checkedButton()
+        key = chosen.property("appearance") if chosen else None
+        for name in THEMES:
+            if key == name:
+                return name
+        return DEFAULT_THEME
 
     def selected_settings(self) -> Settings:
         """Return a Settings built from the current control values."""
@@ -139,7 +204,7 @@ class SettingsDialog(QDialog):
         return Settings(
             decimal_places=self._precision_combo.currentData(),
             active_session=self._session,
-            theme=self._theme_combo.currentData(),
+            theme=self.selected_appearance(),
             max_history_entries=max_entries,
             text_tape=self._text_export.selected_format(),
             input_mode=self._input_mode_combo.currentData(),

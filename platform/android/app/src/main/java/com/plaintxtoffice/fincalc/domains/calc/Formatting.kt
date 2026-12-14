@@ -18,7 +18,11 @@ fun plainResult(value: BigDecimal): String {
     else stripped.toString()
 }
 
-/** Round for presentation only; history and reuse always keep the original value. */
+/**
+ * Round for presentation only; history and reuse always keep the original value. Halves
+ * round away from zero (half up), as on financial calculators: 2.345 shows as 2.35 and
+ * -2.345 as -2.35 at two places.
+ */
 fun formatResult(value: String, places: Int?): String {
     return try {
         val decimal = value.toBigDecimal()
@@ -26,7 +30,7 @@ fun formatResult(value: String, places: Int?): String {
             // Results saved before plain display may still read like 1E+3.
             places == null -> plainResult(decimal)
             decimal.precision() - decimal.scale() + places > 28 -> value
-            else -> decimal.setScale(places, RoundingMode.HALF_EVEN).toPlainString()
+            else -> decimal.setScale(places, RoundingMode.HALF_UP).toPlainString()
         }
     } catch (error: NumberFormatException) { value }
 }

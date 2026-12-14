@@ -73,20 +73,43 @@ def test_explicit_mode_launches_only_requested_interface(monkeypatch, mode):
 
 
 def test_no_arguments_noninteractive_fails_without_waiting(monkeypatch):
+    monkeypatch.setattr(launch, "has_console", lambda: True)
     monkeypatch.setattr(launch.sys.stdin, "isatty", lambda: False)
     result = CliRunner().invoke(cli_app.app, [])
     assert result.exit_code == 2
     assert "--help" in result.output
 
 
+def test_windowed_build_without_arguments_opens_the_gui(monkeypatch):
+    # A windowed build, such as one started from the Start menu, has no console.
+    calls = []
+    monkeypatch.setattr(launch, "has_console", lambda: False)
+    monkeypatch.setattr(
+        cli_app, "launch_interface", lambda selected: calls.append(selected) or 0
+    )
+    assert cli_app.run_app([]) == 0
+    assert calls == ["gui"]
+
+
+def test_missing_stdin_means_no_console(monkeypatch):
+    monkeypatch.setattr(launch.sys, "stdin", None)
+    assert launch.has_console() is False
+
+
 def test_chooser_reprompts_and_quit_is_side_effect_free(monkeypatch):
+    monkeypatch.setattr(launch, "has_console", lambda: True)
     monkeypatch.setattr(launch.sys.stdin, "isatty", lambda: True)
     answers = iter(["bad", "Q"])
+    shown = []
     monkeypatch.setattr(launch.typer, "prompt", lambda _: next(answers))
+    # pytest runs with -s, so catch the menu here instead of printing it.
+    monkeypatch.setattr(launch.typer, "echo", shown.append)
     monkeypatch.setattr(
         cli_app, "launch_interface", lambda _: pytest.fail("unexpected launch")
     )
     assert cli_app.run_app([]) == 0
+    assert shown[0].startswith("Choose an interface:")
+    assert shown[1:] == ["Enter 1, 2, 3, or q."]
 
 
 @pytest.mark.parametrize(

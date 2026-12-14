@@ -11,9 +11,10 @@ from plain_text_fin_calc.domains.calc.history import (
 )
 from plain_text_fin_calc.domains.calc.text_tape import TextTapeFormat
 
-Theme = Literal["dark", "light"]
-THEMES: tuple[Theme, ...] = ("dark", "light")
-DEFAULT_THEME: Theme = "dark"
+# "system" follows the Windows light or dark mode.
+Theme = Literal["system", "light", "dark"]
+THEMES: tuple[Theme, ...] = ("system", "light", "dark")
+DEFAULT_THEME: Theme = "system"
 
 InputMode = Literal["algebraic", "rpn"]
 INPUT_MODES: tuple[InputMode, ...] = ("algebraic", "rpn")
@@ -29,7 +30,8 @@ class Settings:
     decimal_places : int | None
         Decimal places shown for results; None means full precision.
     theme : Theme
-        Theme name, "dark" or "light".
+        Appearance: "system" (the default, follows Windows), "light", or
+        "dark".
     max_history_entries : int | None
         Maximum retained history entries; None means unlimited.
     text_tape : TextTapeFormat

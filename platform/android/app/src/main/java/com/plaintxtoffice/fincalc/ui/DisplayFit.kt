@@ -8,6 +8,13 @@ object DisplayFit {
     const val Y_TEXT_SP = 16f
     /** The Y line shrinks to this share of its full size before it is truncated at the start. */
     const val Y_MIN_SCALE = 0.4f
+    /** Full text size of a result line on the tape. */
+    const val TAPE_RESULT_SP = 20f
+    /**
+     * The main display and tape results keep a long value on one line by shrinking to this share of their
+     * full size; below it the view cuts the text with an ellipsis.
+     */
+    const val LINE_MIN_SCALE = 0.5f
     const val Y_HEIGHT_DP = 24
     const val DISPLAY_HEIGHT_DP = 72
     private const val DISPLAY_TOP_PADDING_DP = 8
@@ -29,7 +36,10 @@ object DisplayFit {
     /** The Y line directly above already separates a compact display from the title bar. */
     fun displayTopPaddingDp(compact: Boolean): Int = if (compact) 0 else DISPLAY_TOP_PADDING_DP
 
-    /** Main display text size: smaller in steps as the text grows, and capped where the line is lower. */
+    /**
+     * Main display text size before fitting: smaller in steps as the text grows, and capped where the line is
+     * lower. Text still too wide at this size shrinks further to fit (see [fittedTextSp]).
+     */
     fun displayTextSp(length: Int, compact: Boolean): Float {
         val size = when {
             length <= 10 -> 44f

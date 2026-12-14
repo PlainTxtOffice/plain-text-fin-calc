@@ -481,7 +481,7 @@ class RpnTest {
 
         // An algebraic entry is written without the key, exactly as before RPN mode existed.
         val algebraic = StateCodec.encode(StoredState(listOf(HistoryEntry("1 + 1", "2", time))))
-        assertEquals("""{"settings":{"decimal_places":null,"theme":"dark","max_history_entries":1000,"input_mode":"algebraic"},""" +
+        assertEquals("""{"settings":{"decimal_places":null,"theme":"system","max_history_entries":1000,"input_mode":"algebraic"},""" +
             """"history":[{"expression":"1 + 1","result":"2","timestamp":"2026-11-23T12:00:05Z"}]}""", algebraic)
         assertTrue(StateCodec.encode(saved).contains(""""rpn_input":"3 ENTER 4 +""""))
 

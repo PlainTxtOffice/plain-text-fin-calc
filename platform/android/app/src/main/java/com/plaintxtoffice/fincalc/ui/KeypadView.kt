@@ -17,7 +17,11 @@ object KeyLabels {
 /** Adding-machine keypad; forwards actions without evaluating expressions. */
 // Constructed in Kotlin with required callbacks and theme colors; never inflated from XML.
 @SuppressLint("ViewConstructor")
-class KeypadView(context: Context, colors: ThemeColors, inputMode: String, onKey: (String) -> Unit) : GridLayout(context) {
+class KeypadView(
+    context: Context, colors: ThemeColors, inputMode: String, onKey: (String) -> Unit,
+    /** Label size multiplier: larger on tablets (see [WindowLayout.textScale]). */
+    private val textScale: Float = 1f,
+) : GridLayout(context) {
     init {
         columnCount = 5
         rowCount = 5
@@ -62,10 +66,11 @@ class KeypadView(context: Context, colors: ThemeColors, inputMode: String, onKey
         val button = Button(context).apply {
             text = labels[key] ?: KeyLabels.format(key)
             contentDescription = descriptions[key] ?: key
-            textSize = if (key in WORDS) WORD_SP.toFloat() else if (key in FUNCTIONS) 19f else 24f
+            val wordSp = (WORD_SP * textScale).toInt()
+            textSize = (if (key in WORDS) wordSp.toFloat() else if (key in FUNCTIONS) 19f * textScale else 24f * textScale)
             maxLines = 1
             // A word is wider than a key at large font sizes; it shrinks to fit instead of being cut mid-word.
-            if (key in WORDS) setAutoSizeTextTypeUniformWithConfiguration(WORD_MIN_SP, WORD_SP, 1, TypedValue.COMPLEX_UNIT_SP)
+            if (key in WORDS) setAutoSizeTextTypeUniformWithConfiguration(WORD_MIN_SP, wordSp, 1, TypedValue.COMPLEX_UNIT_SP)
             isAllCaps = false
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, 0)

@@ -1,8 +1,8 @@
 ---
-last_updated: 2026-12-08
+last_updated: 2026-12-14
 version: 6.9.2
 product_versions:
-  windows: "0.1.0"
+  windows: "0.1.1"
   ios: "1.0.0"
   android: "0.5.0"
 generated_from: "dev-docs/specs/USER_MANUAL_SPEC.instructions.md"
@@ -16,8 +16,8 @@ PlainTextFinCalc is a calculator for exact decimal arithmetic. It adds,
 subtracts, multiplies, divides, raises to powers, and takes base-10 logarithms
 using decimal numbers, so `0.1 + 0.2` gives `0.3` rather than a binary rounding
 error. Every successful calculation is saved to a scrolling list called the
-tape, which you can reuse, clear, and export as a CSV file. The Windows
-graphical app can also save the tape as plain text.
+history, which you can reuse, clear, and export as a CSV file. The Windows
+graphical app can also save the history as plain text.
 
 PlainTextFinCalc has an optional RPN (reverse Polish notation) input
 mode, in which numbers go onto a stack and each operator uses the last two
@@ -26,7 +26,7 @@ app, itself in development, has it in the graphical window, the terminal
 interface, and the command line. See
 [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
-<!-- Verified from: platform/ios/FinCalc/Config/Settings.swift [InputMode] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/Settings.swift [InputMode] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/config/Settings.kt [Settings.inputMode] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/settings.py [Settings.input_mode, INPUT_MODES] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack, run_line] -->
@@ -40,19 +40,19 @@ running record of their calculations, such as when checking figures or totals.
 
 PlainTextFinCalc runs on three platforms. Each keeps its own saved history
 and settings; nothing is synchronized between them. The Android app is
-available on Google Play. The iOS app was not released, and the Windows app is
-in development. PlainTextFinCalc is open source under the MIT License.
+available on Google Play, and the Windows app on GitHub Releases. The iOS app
+was not released. PlainTextFinCalc is open source under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
-| Windows | Graphical window, terminal interface, and command line | 0.1.0 | In development |
+| Windows | Graphical window, terminal interface, and command line | 0.1.1 | Available on GitHub Releases |
 | iOS (iPhone and iPad) | Touch app | 1.0.0 | Not released |
 | Android | Touch app | 0.5.0 | Available on Google Play |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/app.py [select_interface] -->
 <!-- Verified from: platform/windows/pyproject.toml [project.version] -->
-<!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [MARKETING_VERSION, TARGETED_DEVICE_FAMILY] -->
-<!-- Verified from: platform/ios/FinCalc/Config/PathHandler.swift [PathHandler] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj [MARKETING_VERSION, TARGETED_DEVICE_FAMILY] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/PathHandler.swift [PathHandler] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [versionName] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel] -->
 <!-- Verified from: the public Google Play page for com.plaintxtoffice.fincalc, checked 2026-12-06; dev-docs/OPEN_ITEMS.md -->
@@ -63,16 +63,17 @@ in development. PlainTextFinCalc is open source under the MIT License.
 
 | Platform | Requirement |
 | --- | --- |
-| Windows (in development) | Python 3.14 or newer. |
+| Windows | 64-bit Windows 10 or 11. Running from source needs Python 3.14. |
 | iOS | iOS or iPadOS 26.4 or newer on an iPhone or iPad. |
 | Android | Android 8.0 (API level 26) or newer. |
 
 <!-- Verified from: platform/windows/pyproject.toml [requires-python] -->
-<!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [IPHONEOS_DEPLOYMENT_TARGET, TARGETED_DEVICE_FAMILY] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj [IPHONEOS_DEPLOYMENT_TARGET, TARGETED_DEVICE_FAMILY] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [minSdk] -->
 
-The Windows version also uses the PySide6 (6.7 or newer), Textual (6.6 or
-newer), and Typer (0.21 or newer) packages.
+Running the Windows app from source also uses the PySide6 (6.7 or newer),
+Textual (6.6 or newer), and Typer (0.21 or newer) packages. The installer
+includes them.
 
 <!-- Verified from: platform/windows/pyproject.toml [project.dependencies] -->
 
@@ -80,16 +81,25 @@ newer), and Typer (0.21 or newer) packages.
 
 #### Install on Windows
 
-The Windows app is in development. It has no download or installer yet, so
-it cannot be installed. The Windows sections of this manual describe the app
-as it is being built, so that they are ready when it is released.
+The Windows app comes as a signed installer for 64-bit Windows 10 or 11.
 
-When the Windows app runs from its project folder, it keeps its saved data in
-that folder. A packaged Windows program opens the graphical window when
-started without options and stores its data in a different folder; see
-[Data Files on Windows](#data-files-on-windows).
+1. Download the latest installer,
+   [plain-text-fin-calc-setup.exe](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe).
+1. Open the downloaded file and follow the setup steps. If Windows asks whether
+   to allow the app to make changes, choose **Yes**.
+1. Open **Start** and choose **PlainTextFinCalc**. The calculator window
+   opens.
 
-<!-- Verified from: plaintxtoffice_manager/dev-docs/APPS.md [Store Status] -->
+The installer puts the program in
+`C:\Program Files\Plain Text Office\PlainTextFinCalc`. The app keeps your
+history and settings in `%LOCALAPPDATA%\fin-calc`, so installing a newer
+version keeps them; see [Data Files on Windows](#data-files-on-windows).
+
+Developers can also run the app from its source code, as the
+[Windows README](../platform/windows/README.md) describes. Run that way, it
+keeps its saved data in its project folder.
+
+<!-- Verified from: platform/windows/dev-docs/build_instructions/advanced_installer/plain-text-fin-calc.aip [ProductName, Manufacturer, MsiShortsComponent] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/path_handler.py [DEV_ROOT, ROOT_DIR] -->
 
 <!-- Verified from: platform/windows/main.py -->
@@ -108,7 +118,7 @@ The app appears as **PlainTextFinCalc** on the iOS Home Screen and in the
 Android app launcher. Its identifier is `com.plaintxtoffice.fincalc` on both
 iOS and Android.
 
-<!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [PRODUCT_BUNDLE_IDENTIFIER, INFOPLIST_KEY_CFBundleDisplayName] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj [PRODUCT_BUNDLE_IDENTIFIER, INFOPLIST_KEY_CFBundleDisplayName] -->
 <!-- Verified from: platform/android/app/build.gradle.kts [applicationId, minSdk] -->
 <!-- Verified from: the public Google Play page for com.plaintxtoffice.fincalc, checked 2026-12-06 -->
 <!-- Verified from: platform/android/app/src/main/res/values/strings.xml [app_name] -->
@@ -117,13 +127,14 @@ iOS and Android.
 ### Set Up PlainTextFinCalc for First Use
 
 No setup is required. On first start, PlainTextFinCalc uses its default
-settings: full precision, the Dark theme, and a limit of 1,000 saved history
-entries. The first calculation or settings change creates the data files. To
+settings: full precision, a limit of 1,000 saved history entries, and the
+**System** appearance, which follows the light or dark setting of Windows or
+the device. The first calculation or settings change creates the data files. To
 change the defaults, see [Settings and Preferences](#settings-and-preferences).
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/settings.py [Settings] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_store.py [load_history, write_history] -->
-<!-- Verified from: platform/ios/FinCalc/Config/Settings.swift [Settings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/Settings.swift [Settings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/config/Settings.kt [Settings] -->
 
 ## Starting the Program
@@ -132,9 +143,9 @@ change the defaults, see [Settings and Preferences](#settings-and-preferences).
 
 #### Start on Windows
 
-The Windows app is in development and has no released download. When it runs
-from its project folder, run every command from the `platform/windows/`
-folder.
+To open the installed app, open **Start** and choose **PlainTextFinCalc**. The
+graphical window opens. To choose an interface, run the app from its project
+folder, and run every command from the `platform/windows/` folder.
 
 | To open | Command |
 | --- | --- |
@@ -171,9 +182,9 @@ of the keyboard, the menu is not shown; give an option or a command instead.
 What to expect on startup:
 
 - **Graphical window**: a window titled **PlainTextFinCalc** opens with your
-  saved tape, an empty display, and the keypad.
+  saved history, an empty display, and the keypad.
 - **Terminal interface**: the screen shows a **PlainTextFinCalc** header,
-  your saved tape, the prompt `Enter an expression and press Enter.`, and an
+  your saved history, the prompt `Enter an expression and press Enter.`, and an
   entry field with the hint `Example: 0.1 + 0.2 or log(100)`.
 - **Command line**: `--cli` opens a persistent `fin-calc>` prompt. Commands
   such as `calculate` print their output and return to the system shell. See
@@ -200,23 +211,23 @@ options. It accepts the same options and commands.
 
 #### Start on iOS and Android
 
-Tap **PlainTextFinCalc** on the iOS Home Screen or in the Android app
-launcher. The calculator opens with your saved tape, the
-display, and the keypad. On iOS, an empty tape shows `Calculations appear here`.
-On Android, it shows `Results appear here.` and `Tap one to reuse it.`
+Tap **PlainTextFinCalc** on the iOS Home Screen or in the Android app launcher.
+The calculator opens with your saved history, the display, and the keypad. On
+iOS and Android, an empty history shows `Results appear here.` and
+`Tap one to reuse it.`
 
 On Android, the status line shows `Loading…` while saved data loads, and the
-**⋮** menu does not open until it finishes. If the saved data cannot be read,
-the status line shows
+**History** and **Settings** buttons do not open until it finishes. If the saved
+data cannot be read, the status line shows
 `Could not load saved history and settings. Defaults are in use.`
 
-<!-- Verified from: platform/ios/FinCalc/FinCalcApp.swift [FinCalcApp] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/DisplayView.swift [DisplayView] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/PlainTextFinCalcApp.swift [PlainTextFinCalcApp] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/DisplayView.swift [DisplayView] -->
 <!-- Verified from: platform/android/app/src/main/AndroidManifest.xml -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.empty] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [ScreenState, CalculatorModel.init] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
 
 ### Quit PlainTextFinCalc
 
@@ -233,22 +244,23 @@ the status line shows
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/menus/menu_bar.py [build_menu_bar] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.closeEvent] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp.BINDINGS] -->
-<!-- Verified from: platform/ios/FinCalc/FinCalcApp.swift [FinCalcApp.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/PlainTextFinCalcApp.swift [PlainTextFinCalcApp.body] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [commit] -->
 
 ## Getting Around
 
 The touch apps and the Windows graphical window share the same layout:
 
-- **Tape**: the list of saved calculations, each shown as
+- **History**: the list of saved calculations, each shown as
   `expression = result`, newest at the bottom. iOS and Android show the
   expression on one line and `= result` on the next, aligned to the right.
+  On iOS and Android, a long result stays on one line and shrinks to fit.
 - **Display**: the expression you are entering, or the result after you
   evaluate. A status line under it shows errors.
 - **Keypad**: number, operator, and action keys.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.__init__] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.body] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView] -->
 
 The keypad has these keys on every platform:
@@ -262,20 +274,21 @@ The keypad has these keys on every platform:
 | **±** | Change the sign of the number being entered. |
 | **C** | Clear the whole expression. History is not affected. |
 | **←** (Windows) or **⌫** (iOS, Android) | Delete the last character. |
-| **=** | Evaluate the expression and save it to the tape. |
+| **=** | Evaluate the expression and save it to the history. |
 
-The iOS and Android keys, display, and tape show **×** for multiply, **÷**
+The iOS and Android keys, display, and history show **×** for multiply, **÷**
 for divide, and **−** for subtract and for negative numbers.
 Saved history and CSV exports keep `*`, `/`, and `-`.
 
-In RPN mode, three keys change: **x↔y** replaces **(**,
-**DROP** replaces **)**, and **ENTER** replaces **=**. A **Y:** line appears
-above the display. See [Calculate in RPN Mode](#calculate-in-rpn-mode).
+In RPN mode, three keys change: **x↔y** replaces **(**, **DROP** replaces **)**,
+and **ENTER** replaces **=**. A line for Y appears above the display. It starts
+with `Y:` on Windows; on iOS and Android it is labeled **Y** and the display is
+labeled **X**. See [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/keypad.py [BUTTON_LAYOUT, RPN_KEYS] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/display.py [DisplayView.set_rpn_mode, DisplayView.set_y] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/KeypadView.swift [KeypadView.keyRows, KeypadView.tallKey, KeypadKey.label, KeyLabels] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/KeypadView.swift [KeypadView.keyRows, KeypadView.tallKey, KeypadKey.label, KeyLabels] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/KeypadView.kt [KeyLabels, KeypadView] -->
 
 ### Tour the Calculator
@@ -286,22 +299,27 @@ layout details:
 | Platform | Menus | Layout and feedback |
 | --- | --- | --- |
 | Windows graphical window | A menu bar with **File**, **Edit**, and **Help**. | Errors appear in red under the expression. Export and settings messages appear in the status bar at the bottom. You can type on the keyboard instead of clicking keys. |
-| iOS | A **History** menu (clock icon) on the left of the top bar and a **More** menu (ellipsis icon) on the right. | In portrait, the keypad fills the lower half of the screen. In landscape, the tape moves to the left and the display and keypad to the right. Keys and errors give haptic feedback. If iOS closes the app in the background, the expression you were entering returns when you reopen it. |
-| Android | A **⋮** button on the right of the top bar. | In landscape, the tape moves to the left and the display and keypad to the right. |
+| iOS | A **History** menu (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | In portrait, the keypad fills the lower half of the screen. In landscape, the history moves to the left and the display and keypad to the right. Keys and errors give haptic feedback. If iOS closes the app in the background, the expression you were entering returns when you reopen it. |
+| Android | A **History** button (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | In landscape, the history moves to the left and the display and keypad to the right. |
+
+The iOS and Android top bar, **Settings**, **About**, and **Send Feedback**
+screens described in this manual are in the development builds. Android 0.5.0
+has one **⋮** menu with the same commands, and its settings have **Save** and
+**Cancel** buttons.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/menus/menu_bar.py [build_menu_bar] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/display.py [DisplayView] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_export_history, RootWindow.keyPressEvent] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.toolbarContent, RootView.body] -->
-<!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj [INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone, INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.toolbarContent, RootView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj [INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone, INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [buildViews] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.init] -->
 
 #### Tour the Windows Terminal Interface
 
-The terminal interface has a header, a bordered tape, a result line, an entry
+The terminal interface has a header, a bordered history, a result line, an entry
 field, and a footer that includes **Quit** (**Ctrl+Q**) and **Clear input**
-(**Esc**). You type whole expressions into the entry field. The tape is for
+(**Esc**). You type whole expressions into the entry field. The history is for
 reading only.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp] -->
@@ -322,16 +340,17 @@ One-shot use has the form
 
 | Platform | Where to find help |
 | --- | --- |
-| Windows graphical window | **Help** > **Keyboard Shortcuts** lists keyboard keys. **Help** > **Send Feedback...** offers an email draft or the website contact form for bug reports and feature requests. **Help** > **About** shows the version. |
+| Windows graphical window | **Help** > **Keyboard Shortcuts** lists keyboard keys. **Help** > **About...** shows the version and links to the website, privacy policy, terms of service, user manual, and **Send Feedback**. **Help** > **Send Feedback...** offers an email draft or the website feedback form for bug reports and feature requests. |
 | Windows command line | Add `--help`, as in `.venv/Scripts/python.exe -m plain_text_fin_calc.main calculate --help`. |
-| iOS | **More** > **Settings** > **About** shows the version and short tips. **More** > **Send Feedback** offers an email draft or the website contact form for bug reports and feature requests. **More** > **Privacy Policy** opens the privacy policy. |
-| Android | **⋮** > **About** shows the version and short tips. **⋮** > **Send Feedback** offers an email draft or the website contact form for bug reports and feature requests. **⋮** > **Privacy Policy** opens the privacy policy. |
+| iOS | **Settings** > **About** shows the version and build, and links to the website, privacy policy, terms of service, user manual, and **Send Feedback**. **Settings** > **Send Feedback** opens the same feedback screen for bug reports and feature requests. |
+| Android | **Settings** > **About** shows the version and build, and links to the website, privacy policy, terms of service, user manual, and **Send Feedback**. **Settings** > **Send Feedback** opens the same feedback screen for bug reports and feature requests. |
 
-<!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/help_dialogs.py [show_about, show_shortcuts] -->
+<!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/help_dialogs.py [show_shortcuts] -->
+<!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/about_dialog.py [AboutDialog] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/menus/menu_bar.py [build_menu_bar] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/commands.py [calculate] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
 
 ## Everyday Tasks
 
@@ -345,7 +364,7 @@ division, then addition and subtraction. Powers group from the right, so
 `-2 ^ 2` is `4`.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [module docstring, _Parser] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/Evaluator.swift [Evaluator] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/Evaluator.swift [Evaluator] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Evaluator.kt [Evaluator] -->
 <!-- Verified from: platform/android/app/src/test/resources/python-reference.json -->
 
@@ -366,8 +385,8 @@ An unmatched parenthesis inside `log` shows
 `Mismatched parentheses in log` on Windows and iOS.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [_Parser] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/Evaluator.swift [Parser] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/DecimalMath.swift [power] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/Evaluator.swift [Parser] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/DecimalMath.swift [power] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Evaluator.kt [Parser] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/DecimalMath.kt [power] -->
 
@@ -385,7 +404,7 @@ example:
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/expression.py [ExpressionBuilder] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_token] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/ExpressionBuilder.swift [ExpressionBuilder] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/ExpressionBuilder.swift [ExpressionBuilder] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/ExpressionBuilder.kt [ExpressionBuilder] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [press] -->
 
@@ -397,16 +416,16 @@ In the Windows graphical window and the iOS and Android apps:
 1. Click or tap **=**. On a keyboard, press **Enter** on Windows or **Return**
    on iOS.
 
-The display shows the result, and the calculation is added to the tape. On
+The display shows the result, and the calculation is added to the history. On
 iOS and Android, you can select and copy the display text. On iOS and Android,
 the keypad stops accepting keys when the expression reaches 128 symbols or 2,048
 characters.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/keypad.py [KEY_MAP] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.keyPressEvent, RootWindow._on_evaluate] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [evaluate] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/DisplayView.swift [DisplayView] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [evaluate] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/DisplayView.swift [DisplayView] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [press, calculate] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/ExpressionBuilder.kt [add] -->
@@ -417,7 +436,7 @@ characters.
    `log(100)`.
 1. Press **Enter**.
 
-The result line shows `Result:` and the answer, the tape updates, and the
+The result line shows `Result:` and the answer, the history updates, and the
 entry field clears. If the expression is not valid, the result line shows
 `Error:` and the reason, and your entry stays so you can correct it.
 
@@ -454,7 +473,7 @@ these rules:
 ### Correct or Clear the Current Expression
 
 These keys change only the expression you are entering. They never change the
-saved tape.
+saved history.
 
 | To | Windows graphical window | iOS | Android |
 | --- | --- | --- | --- |
@@ -471,7 +490,7 @@ number being typed and the stack; see
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.keyPressEvent] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/expression.py [ExpressionBuilder.backspace, ExpressionBuilder.toggle_sign] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp.action_clear_input] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/ExpressionBuilder.kt [backspace, toggleSign] -->
 
 ### Continue From a Result
@@ -487,22 +506,22 @@ In RPN mode, the result stays on the stack instead; see
 Continuing uses the result's full precision, even when the display rounds it.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/expression.py [ExpressionBuilder.insert_result, ExpressionBuilder._continue_from_result] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/ExpressionBuilder.swift [continueFromResult] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/ExpressionBuilder.swift [continueFromResult] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/ExpressionBuilder.kt [add] -->
 
-### Reuse a Result From the Tape
+### Reuse a Result From the History
 
-Click or tap a line on the tape to place its result into the current
+Click or tap a line in the history to place its result into the current
 expression with its full precision.
 
-On Android and in the Windows graphical window, a reused result replaces the
-current number or previous answer. For example, tapping `6` while entering
-`2 * 9` changes the input to `2 * 6`. If the input is empty or ends with an
-operator or `(`, the result is inserted there.
+A reused result replaces the number you are entering or the previous answer.
+For example, tapping `6` while entering `2 * 9` changes the input to `2 * 6`.
+If the input is empty or ends with an operator or `(`, the result is inserted
+there. On iOS and Android, a result reused right after the minus sign of a
+negative number, as in `2 * -`, becomes negative.
 
-On iOS, reusing a result has no effect when the expression ends with a number.
-You can also touch and hold a line, then choose **Use Result**, or choose
-**Copy Result** to copy the full-precision result. The Windows terminal
+On iOS, you can also touch and hold a line, then choose **Use Result**, or
+choose **Copy Result** to copy the full-precision result. The Windows terminal
 interface and command line cannot reuse results.
 
 In RPN mode, a reused result goes onto the stack; see
@@ -512,8 +531,8 @@ In RPN mode, a reused result goes onto the stack; see
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_result_clicked] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/tape.py [TapeView._on_item_clicked] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp.compose] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/ExpressionBuilder.swift [insertResult] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/ExpressionBuilder.swift [insertResult] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/ExpressionBuilder.kt [insertResult] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/TapeView.kt [Rows.onBindViewHolder] -->
 
@@ -525,12 +544,12 @@ and each operator uses the last two numbers. RPN mode is in Android 0.5.0
 and later and in iOS 1.0.0. The Windows app, itself in development, has it in
 every interface.
 
-To turn it on, open the settings, set **Input mode** to
-**RPN (reverse Polish notation)**, and save with **Save** on iOS and Android
-or **OK** on Windows; see [Change Settings](#change-settings). Algebraic
-entry, described in
-[Enter and Evaluate an Expression](#enter-and-evaluate-an-expression), stays
-the default.
+To turn it on, open the settings and set **Input mode** to
+**RPN (reverse Polish notation)**. On iOS and Android the change applies at
+once; on Windows, click **OK**. See [Change Settings](#change-settings).
+Algebraic entry, described in
+[Enter and Evaluate an Expression](#enter-and-evaluate-an-expression), stays the
+default.
 
 The keypad description below applies to the iOS and Android apps and the
 Windows graphical window. In the Windows terminal interface and on the
@@ -538,12 +557,13 @@ command line you type RPN lines instead; see
 [Type RPN Lines on Windows](#type-rpn-lines-on-windows).
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/settings_dialog.py [SettingsDialog] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/SettingsDialog.kt [showSettings] -->
 <!-- Verified from: platform/android/app/src/main/res/values/strings.xml [settings_input_mode, settings_input_mode_rpn] -->
 
 The stack holds up to four numbers. The last number is called X and the one
-before it Y. In RPN mode, the keypad and display work as follows:
+before it Y; see [About X and Y](#about-x-and-y). In RPN mode, the keypad and
+display work as follows:
 
 | Key or line | What it does in RPN mode |
 | --- | --- |
@@ -556,32 +576,32 @@ before it Y. In RPN mode, the keypad and display work as follows:
 | **±** | Changes the sign of the number being typed. When no number is being typed, changes the sign of X. |
 | **C** | Clears the number being typed. When no number is being typed, clears the whole stack. History is not affected. |
 | **⌫** (iOS, Android) or **←** (Windows) | Deletes the last character of the number being typed. |
-| Display | Shows X: the number being typed, or the last number on the stack. When the stack is empty, shows `0` on iOS and Android and nothing on Windows. |
-| **Y:** line above the display | Shows `Y:` and the value of Y, or `Y:` alone when there is none. |
+| Display | Shows X: the number being typed, or the last number on the stack. When the stack is empty, shows `0` on iOS and Android and nothing on Windows. On iOS and Android, the line is labeled **X**. |
+| Y line above the display | Shows the value of Y, or no value when there is none. The line is labeled **Y** on iOS and Android and starts with `Y:` on Windows. |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/keypad.py [RPN_KEYS, KeypadView.set_input_mode] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._press_rpn, RootWindow._refresh_display] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack.press] -->
 
-<!-- Verified from: platform/ios/FinCalc/UI/Views/KeypadView.swift [KeypadKey.label, KeypadView.rpnTopRow, KeypadView.tallKey] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/DisplayView.swift [DisplayView.yLine] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/KeypadView.swift [KeypadKey.label, KeypadView.rpnTopRow, KeypadView.tallKey] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/DisplayView.swift [DisplayView.yLine] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/KeypadView.kt [KeypadView] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.yRegister] -->
-<!-- Verified from: platform/android/app/src/main/res/values/strings.xml [key_swap, key_drop, key_enter, rpn_y_value, rpn_y_empty] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.yRegister, CalculatorView.labelledLine] -->
+<!-- Verified from: platform/android/app/src/main/res/values/strings.xml [key_swap, key_drop, key_enter, rpn_x_label, rpn_y_label] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [RpnStack.press] -->
 
 For example, to add 3 and 4:
 
-1. Click or tap **3**, then **ENTER**. The display shows `3`, and the line
-   above it shows `Y: 3`.
+1. Click or tap **3**, then **ENTER**. The display shows `3`, and the Y line
+   above it shows `3` (`Y: 3` on Windows).
 1. Click or tap **4**. The display shows `4`.
-1. Click or tap **+**. The display shows `7`, and the tape gains `3 + 4`
+1. Click or tap **+**. The display shows `7`, and the history gains `3 + 4`
    with `= 7`.
 
 The result stays on the stack, so you can keep going: **5** and then **×**
-gives `35` and adds `7 × 5` with `= 35` to the tape. In the Windows graphical
-window the key is **\***, and the tape lines read `3 + 4 = 7` and
+gives `35` and adds `7 × 5` with `= 35` to the history. In the Windows graphical
+window the key is **\***, and the history lines read `3 + 4 = 7` and
 `7 * 5 = 35`.
 
 These rules apply:
@@ -596,17 +616,17 @@ These rules apply:
 - **Decimal places** rounds X and Y on screen, but not a number while you
   type it. The stack keeps full precision, and results equal those of the
   same calculation in algebraic entry.
-- Each operator and **log** adds one calculation to the tape, written as the
+- Each operator and **log** adds one calculation to the history, written as the
   equivalent expression and its result, such as `3 + 4` or `log ( 100 )`. A
   negative number is written with its minus sign, as in `3 - -5`. **ENTER**,
   **x↔y**, **DROP**, **±**, **C**, and the delete key add nothing to the
-  tape.
+  history.
 - The keys of each calculation are saved with it and appear in CSV exports;
   see [Read the Exported CSV File](#read-the-exported-csv-file). On Windows,
   they also appear in plain text exports; see
-  [Export a Plain Text Tape on Windows](#export-a-plain-text-tape-on-windows).
-  The tape itself does not show them.
-- Clicking or tapping a line on the tape, or choosing **Use Result** on iOS,
+  [Export a Plain Text History on Windows](#export-a-plain-text-history-on-windows).
+  The history itself does not show them.
+- Clicking or tapping a line in the history, or choosing **Use Result** on iOS,
   puts that result on the stack as X. It replaces a number being typed or the
   copy made by **ENTER**.
 - Changing **Input mode** clears the number being entered and the stack.
@@ -618,9 +638,9 @@ These rules apply:
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack, MAX_LEVELS, MAX_ENTRY_DIGITS] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow.__init__, RootWindow._run_rpn, RootWindow._on_result_clicked, RootWindow._apply_settings] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [RpnStack, maxLevels, maxEntryDigits] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [insertResult, applySettings] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [SceneStorage rpn.levels, rpn.entry] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [RpnStack, maxLevels, maxEntryDigits] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [insertResult, applySettings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [SceneStorage rpn.levels, rpn.entry] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [RpnStack, MAX_LEVELS, MAX_ENTRY_DIGITS] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [apply, reuse, shownExpression, shownY, updateSettings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [onSaveInstanceState] -->
@@ -639,8 +659,29 @@ entry, such as `Division by zero`,
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack.press, RpnStack._require, RpnStack._add_digit, RpnStack._add_point] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._run_rpn] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [tooFewOperands, press] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [tooFewOperands, press] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [needing, digit, point] -->
+
+#### About X and Y
+
+X and Y are the names RPN calculators give to the last two numbers on the
+stack. They are positions, not variables: a number moves from X to Y when
+another number goes onto the stack after it.
+
+The two positions are:
+
+- **X**: the number you are typing, or the last number on the stack, shown on
+  the large line of the display
+- **Y**: the number entered before X, shown on the small line above the display
+
+An operator always calculates Y, the operator, then X. Entering `8`, **ENTER**,
+`2`, and then the divide key divides 8 by 2. If the two numbers are in the wrong
+order, **x↔y** swaps them. Two older numbers, called Z and T, can wait on the
+stack behind Y; the keypad interfaces do not show them.
+
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/DisplayView.swift [DisplayView.registerLabel] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.labelledLine] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [RpnStack.press] -->
 
 #### Type RPN Lines on Windows
 
@@ -659,10 +700,10 @@ a typed line: numbers, operators, and words separated by spaces, such as
 | `chs` | Changes the sign of X. |
 | `clear` | Clears the whole stack. History is not affected. |
 
-The words can be typed in capitals or lowercase. The stack rules, the tape
+The words can be typed in capitals or lowercase. The stack rules, the history
 lines, and the saved keys are the same as with the keypad, and a line is
 limited to 2,048 characters and 128 parts. Each operator and `log` adds one
-calculation to the tape, so `3 4 + 5 *` adds `3 + 4 = 7` and `7 * 5 = 35`.
+calculation to the history, so `3 4 + 5 *` adds `3 + 4 = 7` and `7 * 5 = 35`.
 
 A line either runs completely or not at all. If any part cannot be used, the
 error is shown, nothing is saved, and the stack stays as it was before the
@@ -682,7 +723,7 @@ In the terminal interface:
 
 The result line shows the stack on one line, with X last, such as
 `Y: 7  X: 5`. It shows every number on the stack, named T, Z, Y, and X,
-rounded to **Decimal places**, or `Stack is empty.` The tape updates and the
+rounded to **Decimal places**, or `Stack is empty.` The history updates and the
 entry field clears. After an error, the result line shows `Error:` and the
 reason, and your entry stays so you can correct it. **Esc** clears the entry
 field and keeps the stack.
@@ -741,8 +782,8 @@ starts with a minus sign, put `--` before it:
 
 ### Review Saved History
 
-The tape shows your saved calculations in every interface, oldest at the top.
-Results on the tape follow the **Decimal places** setting. To list saved
+The history shows your saved calculations in every interface, oldest at the top.
+Results in the history follow the **Decimal places** setting. To list saved
 history on the Windows command line, from `platform/windows/`:
 
 ```powershell
@@ -754,7 +795,7 @@ history; it does not change it.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/commands.py [history] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_history_line] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/TapeView.kt [Rows.onBindViewHolder] -->
 
 PlainTextFinCalc keeps up to the history limit set in
@@ -762,7 +803,7 @@ PlainTextFinCalc keeps up to the history limit set in
 calculations first when the limit is reached.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/history.py [History.append] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/History.swift [History.append] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/History.swift [History.append] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/History.kt [trimHistory] -->
 
 ### Clear Saved History
@@ -772,33 +813,33 @@ so export the history first if you want to keep it.
 
 1. Choose **Clear History**:
    - Windows graphical window: **File** > **Clear History**, or right-click
-     the tape.
-   - iOS: the **History** menu. It is unavailable when the tape is empty.
-   - Android: **⋮**.
-1. Confirm when asked. The confirming button is **Yes** on Windows,
-   **Clear History** on iOS (in `Clear All History?`), and **Clear** on
-   Android. To keep your history, choose **No** on Windows or **Cancel** on
-   Android.
+     the history.
+   - iOS: the **History** menu. It is unavailable when the history is empty.
+   - Android: the **History** button.
+1. Confirm when asked. The confirming button is **Yes** on Windows and
+   **Clear** on iOS and Android (in `Clear History?`). To keep your history,
+   choose **No** on Windows or **Cancel** on iOS and Android.
 
 The Windows terminal interface and command line cannot clear history.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/menus/menu_bar.py [build_menu_bar] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/tape.py [TapeView.contextMenuEvent] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_clear_history] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [clearHistory] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.toolbarContent, RootView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [clearHistory] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.toolbarContent, RootView.body] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [clearHistory] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
 
 ### Understand Precision and Limits
 
-PlainTextFinCalc keeps 28 significant digits and rounds half to even. For
-example, `1 / 3` gives `0.3333333333333333333333333333` on every platform. The
-**Decimal places** setting only rounds what you see; saved and reused results
-keep their full precision.
+PlainTextFinCalc keeps 28 significant digits and rounds the 28th digit half
+to even. For example, `1 / 3` gives `0.3333333333333333333333333333` on every
+platform. The **Decimal places** setting only rounds what you see, half up
+(see [Settings and Preferences](#settings-and-preferences)); saved and reused
+results keep their full precision.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [evaluate] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/DecimalMath.swift [DecimalMath.precision, roundToPrecision] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/DecimalMath.swift [DecimalMath.precision, roundToPrecision] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/DecimalMath.kt [context] -->
 <!-- Verified from: platform/android/app/src/test/resources/python-reference.json -->
 
@@ -814,7 +855,7 @@ Logarithms and fractional powers are computed differently on each platform,
 so their last digit can differ between platforms.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [evaluate, result_text] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/DecimalMath.swift [exp, log10] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/DecimalMath.swift [exp, log10] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/DecimalMath.kt [checked, ln, exp] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [calculate] -->
 
@@ -822,12 +863,14 @@ so their last digit can differ between platforms.
 
 All platforms have the same three settings, and **Input mode** (in
 development). The Windows graphical window adds plain text export options.
-Changes take effect as soon as you save them and are kept between runs.
+On iOS and Android, each change takes effect as soon as you make it. On
+Windows, changes take effect when you click **OK**. Settings are kept between
+runs.
 
 | Setting | Default | Accepted values | How to change it |
 | --- | --- | --- | --- |
 | **Decimal places** | Full precision | **Full precision**, or 0 through 6 | Settings on each platform |
-| **Theme** | Dark | **Dark** or **Light** | Settings on each platform |
+| **Appearance** | System | **System**, **Light**, or **Dark** | Settings on each platform |
 | Maximum history entries | 1,000 | 1 through 10,000, or **Unlimited** | Settings on each platform |
 | **Input mode** (in development) | Algebraic | **Algebraic** or **RPN (reverse Polish notation)** | Settings on each platform |
 | **Plain text export (.txt)** | Local date headings and 24-hour times to the minute | Choose a zone, date order, clock style, seconds, and UTC offsets | Windows graphical Settings |
@@ -835,45 +878,55 @@ Changes take effect as soon as you save them and are kept between runs.
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/settings.py [Settings] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/history.py [DEFAULT_HISTORY_CAP, MIN_HISTORY_CAP, MAX_HISTORY_CAP] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [MAX_DECIMAL_PLACES] -->
-<!-- Verified from: platform/ios/FinCalc/Config/Settings.swift [Settings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/Settings.swift [Settings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/config/Settings.kt [Settings] -->
 
-- **Decimal places** rounds results on the display and tape. Rounding is half
-  to even, so `1.245` shows as `1.24` and `1.255` as `1.26` at two places.
-  Shorter results are padded with zeros. If rounding would need more than 28
-  digits, the full result is shown.
-- **Theme** switches between dark and light colors.
+- **Decimal places** rounds results on the display and in the history. Shorter
+  results are padded with zeros. If rounding would need more than 28 digits, the
+  full result is shown. On every platform, a result exactly halfway between two
+  choices rounds half up, away from zero, as on financial calculators: at two
+  places, `2.345` shows as `2.35` and `-2.345` as `-2.35`.
+
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/Formatting.swift [Formatting.formatResult] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [formatResult] -->
+<!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
+
+- **Appearance** chooses light or dark colors. **System**, the default,
+  follows the light or dark setting of Windows or the device, and changes
+  with it while the app is open.
 - Maximum history entries sets how many calculations are kept. Lowering it
-  removes the oldest calculations right away.
+  removes the oldest calculations: right away on Windows, and when you close
+  Settings on iOS and Android.
 - **Input mode** chooses algebraic entry or RPN; see
   [Calculate in RPN Mode](#calculate-in-rpn-mode). Changing it clears the
   number being entered and the stack. History is kept. It is in Android
-  0.5.0 and later; it is not in iOS 1.0.0, and the Windows app is in
-  development.
+  0.5.0 and later and in iOS 1.0.0; the Windows app is in development.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/settings_dialog.py [SettingsDialog, INPUT_MODE_EXPLANATION] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/Formatting.swift [formatResult] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/Formatting.swift [formatResult] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [formatResult] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._apply_settings] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [applySettings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [applySettings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [updateSettings] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
 <!-- Verified from: platform/android/app/src/main/res/values/strings.xml [settings_input_mode, settings_input_mode_algebraic, settings_input_mode_rpn, settings_input_mode_explanation] -->
 
 ### Change Settings
 
 1. Open the settings: **Edit** > **Settings...** in the Windows graphical
-   window, **Settings** on iOS, or **⋮** > **Settings** on Android.
-1. Choose **Decimal places** and **Theme**.
+   window, or the **Settings** button (gear icon) on iOS and Android.
+1. Choose **Decimal places** and **Appearance**.
 1. Choose **Input mode** (in development): **Algebraic** or
    **RPN (reverse Polish notation)**. On iOS, it is under **Input**.
 1. Turn on **Unlimited**, or turn it off and enter the maximum number of
    history entries.
 1. On Windows, use **Plain text export (.txt)** to choose a time zone and format
-   the tape's dates and times. The preview updates as you change the options.
-1. Save your changes with **OK** on Windows or **Save** on iOS and Android, or
-   choose **Cancel** to discard them.
+   the export's dates and times. The preview updates as you change the options.
+1. On Windows, save your changes with **OK**, or choose **Cancel** to discard
+   them. On iOS and Android, each change is saved as you make it; choose
+   **Done** to close Settings. A new history limit applies when Settings
+   closes.
 
 The history fields are labeled differently on each platform:
 
@@ -889,8 +942,8 @@ platform:
 | Platform | Limit outside 1 to 10,000 | Settings cannot be saved |
 | --- | --- | --- |
 | Windows | The field accepts only allowed values. | The status bar shows `Saving settings failed:` and the reason. The new settings apply until you close the window. |
-| iOS | Changed to the nearest allowed value when you save. | The status line shows `Settings could not be saved`. |
-| Android | The field shows `Enter a whole number from 1 to 10,000` and the dialog stays open. | The status line shows `Could not save. Your previous history is unchanged.` Your previous settings stay in effect. |
+| iOS | Changed to the nearest allowed value when Settings closes. | The status line shows `Settings could not be saved`. |
+| Android | Changed to the nearest allowed value when Settings closes. An empty field keeps the current limit. | The status line shows `Could not save. Your previous history is unchanged.` Your previous settings stay in effect. |
 
 On Windows, the terminal interface and command line use the same settings and
 read them each time they start. The `fin-calc>` prompt can also change them
@@ -905,8 +958,8 @@ only with `--rpn`.
 <!-- Verified from: platform/windows/plain_text_fin_calc/application/session.py [load_session] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp.__init__] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/repl.py [run_repl] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/SettingsView.swift [SettingsView.body, selectedSettings] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [applySettings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/SettingsView.swift [SettingsView.body, selectedSettings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [applySettings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/SettingsDialog.kt [showSettings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [submit] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [commit] -->
@@ -918,7 +971,7 @@ PlainTextFinCalc cannot import history or other files. Exports always contain
 full-precision results, whatever the **Decimal places** setting.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_export.py [write_history_csv] -->
-<!-- Verified from: platform/ios/FinCalc/Adapters/HistoryExport.swift [formatCSV] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Adapters/HistoryExport.swift [formatCSV] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/adapters/HistoryExport.kt [write] -->
 
 ### Start a Named Session
@@ -926,22 +979,22 @@ full-precision results, whatever the **Decimal places** setting.
 In the development builds for iOS, Android, and the Windows graphical window,
 choose **Start Session** and enter a name such as `Kitchen remodel`. The name
 appears at the top left of the calculator. The expression, RPN stack, and
-visible tape start empty. Earlier calculations stay in history, subject to
-your history limit. Reusing a name starts another fresh tape.
+visible history start empty. Earlier calculations stay saved, subject to
+your history limit. Reusing a name starts another fresh session.
 
-| Platform | Start or end a session | Save the current tape as text |
+| Platform | Start or end a session | Save the current history as text |
 | --- | --- | --- |
 | iOS | **History** > **Start Session…** or **End Session** | **History** > **Export Text** |
-| Android | **⋮** > **Start Session…** or **End Session** | **⋮** > **Export Text** |
-| Windows graphical window | **File** > **Start Session...** or **End Session** | **File** > **Export History...**, then choose **Plain Text Tape (*.txt)** |
+| Android | **History** > **Start Session…** or **End Session** | **History** > **Export Text** |
+| Windows graphical window | **File** > **Start Session...** or **End Session** | **File** > **Export History...**, then choose **Plain Text History (*.txt)** |
 
 The text file begins with the session name and includes only that session’s
 retained calculations. The active session survives closing and reopening the
-app. Choose **End Session** to return to the full tape. CSV export and **Clear
-History** apply to the entire saved history even during a session.
+app. Choose **End Session** to return to the full history. CSV export and
+**Clear History** apply to the entire saved history even during a session.
 
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [toolbarContent] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [toolbarContent] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_start_session, RootWindow._on_export_history] -->
 
 ### Export History to CSV
@@ -953,22 +1006,22 @@ History** apply to the entire saved history even during a session.
 | Platform | Command | Where you choose the location | Suggested name |
 | --- | --- | --- | --- |
 | Windows graphical window | **File** > **Export History...** | The **Export History** dialog, starting in the `exports` folder; click **Save** | `history.csv` |
-| iOS | **History** menu > **Export CSV** | The share sheet, which can also send the file | `history.csv` |
-| Android | **⋮** > **Export History** | Android's file picker | `plain-text-fin-calc-history.csv` |
+| iOS | **History** menu > **Export CSV** | The share sheet, which can also send the file | `plain-text-fin-calc-history.csv` |
+| Android | **History** > **Export CSV** | Android's file picker | `plain-text-fin-calc-history.csv` |
 
 On Windows and Android, saving over an existing file replaces it, and the
 status bar or status line reports the result. On Windows, a name without
 `.csv` gets it added, and the message is `Exported history to` and the path,
 or `Export failed:` and the reason. On Android, it is `History exported.` or
 `Could not export history. Choose another location and try again.` On iOS,
-**Export CSV** is unavailable when the tape is empty. The Windows terminal
+**Export CSV** is unavailable when the history is empty. The Windows terminal
 interface and command line cannot export.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_export_history] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/path_handler.py [EXPORTS_DIR] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_export.py [write_history_csv] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.toolbarContent, HistoryCSV] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [export, showMenu] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.toolbarContent, HistoryCSV] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [export, showHistoryMenu] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [export] -->
 
 ### Read the Exported CSV File
@@ -979,7 +1032,7 @@ first.
 | Column | What it contains |
 | --- | --- |
 | `timestamp` | When the calculation was made, as an ISO 8601 date and time in UTC. |
-| `expression` | The expression as shown on the tape. |
+| `expression` | The expression as shown in the history. |
 | `result` | The full-precision result. |
 | `rpn_input` | In Android 0.5.0 and later; not in iOS 1.0.0, and the Windows app is in development. The keys of a calculation made in RPN mode, such as `3 ENTER 4 +`. Empty for calculations made in algebraic entry. |
 
@@ -1008,15 +1061,15 @@ In `rpn_input`, the keys are separated by spaces. Each number appears whole,
 with its sign, rather than digit by digit. `ENTER`, `SWAP` (**x↔y**), `DROP`,
 and `LOG` stand for those keys, `CHS` for **±** used to change the sign of X,
 and `+`, `-`, `*`, `/`, and `^` for the operators. A result reused from the
-tape appears as its number. **C**, **⌫**, and numbers you cleared are not
+history appears as its number. **C**, **⌫**, and numbers you cleared are not
 recorded. At most 64 keys are kept for one calculation; when earlier keys
 were left out, the field starts with `...`. A line typed in the Windows
 terminal interface or on the command line is recorded the same way, so
 `3 4 +` is recorded without `ENTER` and `swap` as `SWAP`.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [_log_key, MAX_KEYS, run_line] -->
-<!-- Verified from: platform/ios/FinCalc/Adapters/HistoryExport.swift [formatCSV] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Adapters/HistoryExport.swift [formatCSV] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/adapters/HistoryExport.kt [write] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [logged, MAX_KEYS] -->
 
@@ -1029,18 +1082,18 @@ The details differ by platform:
 | Android | The same | `2026-10-25T14:03:07.512Z` (fraction length varies) | LF |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_export.py [write_history_csv] -->
-<!-- Verified from: platform/ios/FinCalc/Adapters/HistoryExport.swift [formatCSV] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Adapters/HistoryExport.swift [formatCSV] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/adapters/HistoryExport.kt [write] -->
 
-### Export a Plain Text Tape on Windows
+### Export a Plain Text History on Windows
 
 1. In the graphical window, choose **File** > **Export History...**.
-1. Select **Plain Text Tape (*.txt)** as the file type, choose a name and
+1. Select **Plain Text History (*.txt)** as the file type, choose a name and
    location, and click **Save**.
 
-The file contains the entire tape, oldest first. To change its layout, open
+The file contains the entire history, oldest first. To change its layout, open
 **Edit** > **Settings...** and find **Plain text export (.txt)**.
-The preview shows up to five entries from your tape. Click **OK** to use
+The preview shows up to five entries from your history. Click **OK** to use
 these choices for future text exports, including after restarting the app.
 
 | Option | Effect |
@@ -1053,7 +1106,7 @@ these choices for future text exports, including after restarting the app.
 | **Include seconds** | Show the seconds recorded for each calculation. |
 | **Include UTC offset** | Append the offset at the time of the calculation, such as `UTC-04:00`. This distinguishes repeated times when daylight saving time ends. |
 
-By default, the tape uses your computer's local zone, year-month-day headings,
+By default, the export uses your computer's local zone, year-month-day headings,
 and 24-hour times to the minute:
 
 ```text
@@ -1062,7 +1115,8 @@ and 24-hour times to the minute:
 09:15  1020 * 0.05 = 51
 ```
 
-Results use full saved precision. Exporting an empty tape creates an empty file.
+Results use full saved precision. Exporting an empty history creates an empty
+file.
 
 A calculation made in RPN mode (in development) is followed by a line that
 starts with `RPN input:` and lists its keys, in the same form as the
@@ -1162,8 +1216,9 @@ and clears the stack; see
 accept 1 through 10,000 or `unlimited` and take
 effect on the next calculation or restart. A limit that would discard older
 entries asks for confirmation; pressing **Enter** keeps the previous setting.
-Theme accepts `dark` or `light` and affects the graphical interface, not the
-console window. Restart another running interface to load changed settings.
+Theme accepts `system`, `light`, or `dark` and affects the graphical
+interface, not the console window. Restart another running interface to load
+changed settings.
 Changes persist automatically; invalid values or failed saves leave the active
 settings unchanged. `config` is a prompt command, not a one-shot CLI command.
 
@@ -1187,50 +1242,55 @@ have the command.
 
 | What it does | Windows graphical window | iOS | Android |
 | --- | --- | --- | --- |
-| Save history to a CSV file | **File** > **Export History...** | **History** > **Export CSV** | **⋮** > **Export History** |
-| Remove all saved history after confirmation | **File** > **Clear History**, or right-click the tape | **History** > **Clear History** | **⋮** > **Clear History** |
-| Open the settings | **Edit** > **Settings...** | **More** > **Settings** | **⋮** > **Settings** |
-| Show the version | **Help** > **About** | **More** > **Settings** > **About**, which also shows short tips | **⋮** > **About**, which also shows short tips |
+| Save history to a CSV file | **File** > **Export History...** | **History** > **Export CSV** | **History** > **Export CSV** |
+| Remove all saved history after confirmation | **File** > **Clear History**, or right-click the history | **History** > **Clear History** | **History** > **Clear History** |
+| Open the settings | **Edit** > **Settings...** | The **Settings** button | The **Settings** button |
+| Show the version | **Help** > **About...** | **Settings** > **About** | **Settings** > **About** |
 | List keyboard keys | **Help** > **Keyboard Shortcuts** | — | — |
-| Send a bug report or feature request | **Help** > **Send Feedback...** | **More** > **Send Feedback** | **⋮** > **Send Feedback** |
-| Open the privacy policy | — | **More** > **Privacy Policy** | **⋮** > **Privacy Policy** |
-| Place a tape result in the expression | Click the line | Tap the line, or touch and hold it and choose **Use Result** | Tap the line |
-| Copy a full-precision tape result | — | Touch and hold the line and choose **Copy Result** | — |
+| Send a bug report or feature request | **Help** > **Send Feedback...**, or **Edit** > **Settings...** > **Send Feedback...** | **Settings** > **Send Feedback** | **Settings** > **Send Feedback** |
+| Open the privacy policy | **Help** > **About...** > **Privacy Policy** | **Settings** > **About** > **Privacy Policy** | **Settings** > **About** > **Privacy Policy** |
+| Open the website, terms of service, or user manual | **Help** > **About...** | **Settings** > **About** | **Settings** > **About** |
+| Place a history result in the expression | Click the line | Tap the line, or touch and hold it and choose **Use Result** | Tap the line |
+| Copy a full-precision history result | — | Touch and hold the line and choose **Copy Result** | — |
 | Close the program | **File** > **Exit** | — | — |
 
-**Send Feedback** asks how you want to send a bug report or feature request.
-**Email** opens your email app with a message to
-`feedback@plaintxtoffice.com` (`support@plaintxtoffice.com` in Android 0.5.0
-and earlier and in iOS 1.0.0), or shows the address if no email app is
-available. The subject is `PlainTextFinCalc feedback (Android)` or
-`PlainTextFinCalc feedback (iOS)`. The message ends with the app version,
-iOS or Android version, and device model, which you can delete before sending.
-**Contact form** opens `https://plaintxtoffice.com/contact/` in a browser, or
-shows the address if no browser is available.
-On Windows, **Help** > **Send Feedback...** opens a dialog with **Report a
-Bug**, **Request a Feature**, and **Open Contact Form**. **Report a Bug** and
+On iOS and Android, **Send Feedback** opens a screen with **Report a Bug**,
+**Request a Feature**, and **Use the Web Form**. **Report a Bug** and
 **Request a Feature** open your email app with a message to
+`feedback@plaintxtoffice.com`. The subject is `PlainTextFinCalc bug report` or
+`PlainTextFinCalc feature request`, followed by `(iOS)` or `(Android)`. The
+message ends with the app version and build, the iOS or Android version, and
+the device model, which you can delete before sending.
+
+If no email app is set up, the app says so and shows the address. **Use the Web
+Form** opens `https://plaintxtoffice.com/feedback/` in a browser. Your
+calculations are never included.
+
+On Windows, **Help** > **Send Feedback...** opens a dialog
+with **Report a Bug**, **Request a Feature**, and **Use the Web Form**.
+**Report a Bug** and **Request a Feature** open your email app with a message to
 `feedback@plaintxtoffice.com`. The subject is
 `PlainTextFinCalc bug report (Windows)` or
 `PlainTextFinCalc feature request (Windows)`. The message ends with the app
 version, Windows version and build, processor type, and Qt version, which you
-can delete before sending. **Open Contact Form** opens
-`https://plaintxtoffice.com/contact/` in your browser. If no email app or
+can delete before sending. **Use the Web Form** opens
+`https://plaintxtoffice.com/feedback/` in your browser. If no email app or
 browser opens, the dialog stays open and suggests the other option. Nothing is
 sent unless you send it.
-**Privacy Policy** opens `https://plaintxtoffice.com/privacy-policy/` in a
-browser, or shows the address if no browser is available. On Windows, press
-**Alt+F**, **Alt+E**, or **Alt+H** to open the **File**, **Edit**, or **Help**
-menu.
+
+**Privacy Policy** opens
+`https://plaintxtoffice.com/apps/plain-text-fin-calc/privacy/` in a browser, or
+shows the address if no browser is available. On Windows, press **Alt+F**,
+**Alt+E**, or **Alt+H** to open the **File**, **Edit**, or **Help** menu.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/menus/menu_bar.py [build_menu_bar] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/tape.py [TapeView.contextMenuEvent, TapeView._on_item_clicked] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.toolbarContent] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.toolbarContent] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/SettingsView.swift [SettingsView.body] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/feedback.py [FeedbackDialog, feedback_subject, system_summary] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Links.swift [Feedback.subject, Feedback.details] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Links.swift [Feedback.subject, Feedback.details] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
 
 ### Use Keyboard Shortcuts
 
@@ -1277,7 +1337,7 @@ In the Windows terminal interface in RPN mode, **Enter** runs the line and
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/keypad.py [KEY_MAP] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/help_dialogs.py [SHORTCUTS_TEXT] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/tui/app.py [CalculatorApp.BINDINGS, CalculatorApp.on_input_submitted] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.pressHardwareKey] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt -->
 
 ## Your Data Files
@@ -1298,8 +1358,8 @@ a copy of your history. On Android, uninstalling the app or clearing its data
 removes your history and settings, and Android backup and device transfer are
 turned off for this app.
 
-<!-- Verified from: platform/ios/FinCalc/Config/PathHandler.swift [PathHandler] -->
-<!-- Verified from: platform/ios/FinCalc.xcodeproj/project.pbxproj -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/PathHandler.swift [PathHandler] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel.init] -->
 <!-- Verified from: platform/android/app/src/main/AndroidManifest.xml [android:allowBackup] -->
 <!-- Verified from: platform/android/app/src/main/res/xml/data_extraction_rules.xml -->
@@ -1319,11 +1379,10 @@ These are inside a data folder that depends on how you run PlainTextFinCalc:
 | --- | --- |
 | From the project folder | `platform/windows/` |
 | Packaged program | `%LOCALAPPDATA%/fin-calc/` |
-| Packaged program set up as portable | `fin-calc-data/` next to the program, or `%LOCALAPPDATA%/fin-calc/` if that folder cannot be written |
 
-Builds before 2026-10-28 used `Fin Calc/` and `Fin Calc-data/`. The program
-renames an old folder to the new name on first launch when the new folder does
-not exist yet.
+Builds before 2026-10-28 used `%LOCALAPPDATA%/Fin Calc/`. The program renames
+that folder to the new name on first launch when the new folder does not exist
+yet.
 
 The graphical window, terminal interface, and command line share the same
 files.
@@ -1348,7 +1407,7 @@ the file at the next save.
 ```json
 {
   "decimal_places": null,
-  "theme": "dark",
+  "theme": "system",
   "max_history_entries": 1000,
   "text_tape": {
     "date_headings": true,
@@ -1366,7 +1425,7 @@ the file at the next save.
 | Field | Required | What to enter |
 | --- | --- | --- |
 | `decimal_places` | No | `null` for full precision, or a whole number from 0 to 6. Larger numbers are treated as 6; other values mean full precision. |
-| `theme` | No | `"dark"` or `"light"`. Other values mean dark. |
+| `theme` | No | `"system"`, `"light"`, or `"dark"`. A missing or other value means system, which follows Windows. |
 | `max_history_entries` | No | `null` for unlimited, or a whole number from 1 to 10,000. Larger numbers are treated as 10,000; a missing or other value means 1,000. |
 | `text_tape` | No | The example shows the defaults. Use `local`, `UTC`, or a named time zone. Supported date formats are `YYYY-MM-DD`, `MM/DD/YYYY`, and `DD/MM/YYYY`. Each missing or invalid option uses its own default. |
 | `input_mode` | No | `"algebraic"` or `"rpn"` (in development). A missing or other value means algebraic. |
@@ -1387,7 +1446,7 @@ the file at the next save.
 
 | Field | Required | What to enter |
 | --- | --- | --- |
-| `expression` | Yes | The expression text shown on the tape. |
+| `expression` | Yes | The expression text shown in the history. |
 | `result` | Yes | The result as text. |
 | `timestamp` | Yes | An ISO 8601 date and time. |
 | `rpn_input` | No | The keys of a calculation made in RPN mode (in development), such as `"3 ENTER 4 +"`. It is saved only for those calculations; leave it out for others. |
@@ -1407,7 +1466,7 @@ to three older copies are kept. The iOS and Android apps do not create log files
 you can open.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/logging/log_config.py [configure_logging, MAX_LOG_BYTES, LOG_BACKUP_COUNT] -->
-<!-- Verified from: platform/ios/FinCalc/Adapters/HistoryStore.swift [HistoryStore.logger] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Adapters/HistoryStore.swift [HistoryStore.logger] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel] -->
 
 ## Troubleshooting
@@ -1433,8 +1492,8 @@ you can open.
 | iOS shows `History could not be saved` or `Settings could not be saved` | The device could not save the change. | Free up storage and try again. |
 | Windows status bar shows `Export failed:` | The chosen location cannot be written. | Choose a writable folder. |
 | Windows status bar shows `Saving history failed:` | The history file could not be written. | Free up storage or check that the data folder is writable, then make another calculation. |
-| iOS **Export CSV** or **Clear History** is unavailable | The tape is empty. | Make a calculation first. |
-| The Android **⋮** menu does not open | Saved data is still loading. | Wait until `Loading…` disappears. |
+| iOS **Export CSV** or **Clear History** is unavailable | The history is empty. | Make a calculation first. |
+| The Android **History** or **Settings** button does nothing | Saved data is still loading. | Wait until `Loading…` disappears. |
 | Older calculations disappeared | The history limit was reached or lowered. | Raise the maximum history entries or choose **Unlimited**. |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/launch.py [choose_interface] -->
@@ -1444,13 +1503,13 @@ you can open.
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_store.py [load_history] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/settings_store.py [load_settings] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow._on_export_history] -->
-<!-- Verified from: platform/ios/FinCalc/Application/CalculatorSession.swift [writeHistory, applySettings] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/RootView.swift [RootView.toolbarContent] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Application/CalculatorSession.swift [writeHistory, applySettings] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/RootView.swift [RootView.toolbarContent] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel.init, submit] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorSession.kt [calculate] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [formatResult] -->
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showMenu] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [tooFewOperands] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [showHistoryMenu, openSettings, openFeedback] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [tooFewOperands] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [needing] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/KeypadView.kt [KeypadView] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [RpnStack._require, run_line] -->
@@ -1480,7 +1539,7 @@ No. It only rounds what you see. Saved, reused, copied, and exported results
 keep their full precision.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Views/TapeView.swift [TapeView.row] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [TapeView.row] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [formatResult] -->
 
 ### Is my history shared between devices or platforms?
@@ -1489,7 +1548,7 @@ No. Each device keeps its own history and settings. Export a CSV file to move
 a record of your calculations elsewhere.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/path_handler.py [HISTORY_FILE] -->
-<!-- Verified from: platform/ios/FinCalc/Config/PathHandler.swift [PathHandler] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Config/PathHandler.swift [PathHandler] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/application/CalculatorModel.kt [CalculatorModel.init] -->
 
 ### Can I undo Clear History?
@@ -1515,7 +1574,7 @@ the next time they start.
 Each platform computes logarithms and fractional powers its own way, so the
 28th digit can differ.
 
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/DecimalMath.swift [DecimalMath] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/DecimalMath.swift [DecimalMath] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/DecimalMath.kt [ln, exp] -->
 
 ### Do RPN mode and algebraic entry give the same results?
@@ -1526,27 +1585,27 @@ calculation in algebraic entry. RPN mode is in Android 0.5.0 and later and
 in development on iOS and Windows; it is not in iOS 1.0.0.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [result_string] -->
-<!-- Verified from: platform/ios/FinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/RpnStack.kt [resultString] -->
 
 ## Feedback
 
 Send bug reports and feature requests to
 [feedback@plaintxtoffice.com](mailto:feedback@plaintxtoffice.com) or through the
-[contact page](https://plaintxtoffice.com/contact/). Each app also has a
-**Send Feedback** screen that prepares an email or opens the contact page:
+[feedback form](https://plaintxtoffice.com/feedback/). Each app also has a
+**Send Feedback** screen that prepares an email or opens a form on the website:
 
 | Platform | How to open feedback |
 | --- | --- |
-| Android | Choose **⋮** > **Send Feedback**. |
-| iOS (not released) | Choose **More** > **Send Feedback**. |
-| Windows (in development) | In the graphical window, choose **Help** > **Send Feedback...**. The terminal interface and command line have no feedback screen. |
+| Android | Choose **Settings** > **Send Feedback** or **Settings** > **About** > **Send Feedback**. |
+| iOS (not released) | Choose **Settings** > **Send Feedback** or **Settings** > **About** > **Send Feedback**. |
+| Windows | In the graphical window, choose **Help** > **Send Feedback...**, **Edit** > **Settings...** > **Send Feedback...**, or **Help** > **About...** > **Send Feedback...**. The terminal interface and command line have no feedback screen. |
 
 See [Use Menu Commands](#use-menu-commands) for what the prepared email
 contains.
 
-<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/Links.kt [FEEDBACK_EMAIL, CONTACT_URL] -->
-<!-- Verified from: platform/ios/FinCalc/UI/Links.swift [Links.feedbackEmail, Links.contact] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/Links.kt [FEEDBACK_EMAIL, FEEDBACK_FORM_URL] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Links.swift [Links.feedbackEmail, Links.feedbackForm] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/feedback.py [FEEDBACK_ADDRESS, CONTACT_URL] -->
 
 ## Glossary
@@ -1558,8 +1617,9 @@ contains.
 - **Decimal places**: the number of digits shown after the decimal point.
 - **Expression**: the calculation you are entering, such as `2 + 3`.
 - **Full precision**: showing a result with all of its calculated digits.
-- **Graphical window**: the Windows interface with menus, a tape, and a
+- **Graphical window**: the Windows interface with menus, the history, and a
   clickable keypad.
+- **History**: the list of saved calculations.
 - **History entry**: one saved calculation, with its expression, result, and
   time.
 - **History limit**: the maximum number of calculations PlainTextFinCalc
@@ -1568,15 +1628,18 @@ contains.
   operator after them, as in `3 ENTER 4 +`.
 - **Rounding half to even**: rounding a value exactly halfway between two
   choices to the one with an even last digit.
+- **Rounding half up**: rounding a value exactly halfway between two choices
+  away from zero, so `2.345` becomes `2.35` and `-2.345` becomes `-2.35`.
 - **Scientific notation**: writing a number as digits and a power of ten,
   such as `1E+3` for 1,000 or `1E-7` for 0.0000001.
 - **Significant digits**: the digits of a number from its first nonzero
   digit.
 - **Stack**: in RPN mode, the list of up to four numbers waiting to be used.
   X is the last number and Y the one before it.
-- **Tape**: the list of saved calculations.
 - **Terminal interface**: the Windows interface that runs inside a terminal
   window.
+- **X and Y**: the last two numbers on the RPN stack; see
+  [About X and Y](#about-x-and-y).
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/history.py [HistoryEntry] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
