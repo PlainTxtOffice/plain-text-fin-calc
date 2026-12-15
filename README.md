@@ -105,7 +105,7 @@ Calculator view from an earlier Android release, under the app's former name.
 | Platform | Download | Notes |
 | --- | --- | --- |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc) | Version 1.1.0 |
-| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9PG99T2RP05D) | Version 0.1.1, updates automatically |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9PG99T2RP05D) | Version 0.2.0, updates automatically |
 | Windows | [Latest installer](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe) | Version 0.2.0, signed installer |
 
 ## User Manual

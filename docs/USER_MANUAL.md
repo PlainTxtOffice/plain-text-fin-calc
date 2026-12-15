@@ -45,7 +45,7 @@ iOS app was not released. PlainTextFinCalc is open source under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
-| Windows | Graphical window, terminal interface, and command line | 0.2.0 on GitHub, 0.1.1 on the Microsoft Store | Available on GitHub Releases and the Microsoft Store |
+| Windows | Graphical window, terminal interface, and command line | 0.2.0 | Available on the Microsoft Store and GitHub Releases |
 | iOS (iPhone and iPad) | Touch app | 1.1.0 | Not released |
 | Android | Touch app | 1.1.0 | Available on Google Play |
 
@@ -144,8 +144,8 @@ change the defaults, see [Settings and Preferences](#settings-and-preferences).
 ### Uninstall PlainTextFinCalc on Windows
 
 These steps are for the copy installed from GitHub, version 0.2.0 and later.
-Windows removes the Microsoft Store copy's history and
-settings with it; see [Data Files on Windows](#data-files-on-windows).
+Windows removes the Microsoft Store copy's history and settings with it; see
+[Data Files on Windows](#data-files-on-windows).
 
 Deleted data cannot be recovered, so [export your
 history](#export-history-to-csv) to another folder first if you want a copy.
