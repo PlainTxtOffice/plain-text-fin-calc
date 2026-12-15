@@ -52,20 +52,20 @@ as `3 + 4` and `= 7`. Tapping a saved result puts it on the stack. A key that
 needs more numbers than the stack holds shows `Too few operands`. Changing the
 input mode clears the number being entered and the stack; history is kept.
 
-The layout follows the window's size, not the device's orientation. Phones
-show the history above the display and keypad, or beside them on their side.
-A tablet held upright keeps that order, with the display across the full width
-and the keypad in a centered column. A window at least 840 dp wide and 480 dp high, such as a
-tablet on its side, shows the display and keypad on the left and a History
+The layout follows the window's size, not the device's orientation. Phones show
+the history above the display and keypad, or beside them on their side. A tablet
+held upright keeps that order, with the display across the full width and the
+keypad in a centered column. A window at least 840 dp wide and 480 dp high, such
+as a tablet on its side, shows the display and keypad on the left and a History
 panel on the right, filling just over half the width and starting from the top
-with new results added underneath. Tablet layouts use larger text, especially
-in the history.
+with new results added underneath. Tablet layouts use larger text, especially in
+the history.
 
-The top bar has two buttons. **History** (clock icon) holds Start Session,
-End Session, Export Text, Export CSV, and Clear History. **Settings** (gear
-icon) opens Settings, which saves each change as you make it and ends with Send
-Feedback and About rows. About shows the version and build, and links to the website,
-privacy policy, terms of service, user manual, and Send Feedback.
+The top bar has two buttons. **History** (clock icon) holds Start Session, End
+Session, Export Text, Export CSV, and Clear History. **Settings** (gear icon)
+opens Settings, which saves each change as you make it and ends with Send
+Feedback and About rows. About shows the version and build, and links to the
+website, privacy policy, terms of service, user manual, and Send Feedback.
 
 Send Feedback offers three choices: Report a Bug and Request a Feature draft a
 message to `feedback@plaintxtoffice.com`, ending with the app version and
