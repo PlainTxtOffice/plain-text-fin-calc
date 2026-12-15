@@ -66,7 +66,7 @@ struct AboutView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("aboutVersion")
-                    Text("A decimal calculator for precise calculations.")
+                    Text("A high precision calculator for financial and everyday tasks.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

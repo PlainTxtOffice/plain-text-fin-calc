@@ -53,8 +53,35 @@ class WindowLayoutTest {
     }
 
     @Test
-    fun tabletPortraitKeypadIsTallerAndCapped() {
-        assertEquals(512, WindowLayout.tabletKeypadHeightDp(1280))
+    fun tabletHistoryTextIsLargestAndPhoneHistoryUnchanged() {
+        // 20 sp expressions and 30 sp results on tablets, from 14 and 20 on phones.
+        assertEquals(1.5f, WindowLayout.historyTextScale(LayoutKind.WIDE), 0f)
+        assertEquals(1.5f, WindowLayout.historyTextScale(LayoutKind.TABLET_PORTRAIT), 0f)
+        assertEquals(1f, WindowLayout.historyTextScale(LayoutKind.PHONE_PORTRAIT), 0f)
+        assertEquals(1f, WindowLayout.historyTextScale(LayoutKind.PHONE_LANDSCAPE), 0f)
+    }
+
+    @Test
+    fun wideHistoryPaneTakesJustOverHalfTheWidth() {
+        assertEquals(704, WindowLayout.historyPaneWidthDp(1280))
+        assertEquals(462, WindowLayout.historyPaneWidthDp(840))
+    }
+
+    @Test
+    fun wideKeysFillTheHeightWithinTheirLimits() {
+        // A 10-inch tablet on its side: keys stop at the cap rather than growing large.
+        assertEquals(88, WindowLayout.wideKeyHeightDp(800))
+        // A shorter window: keys fill the height under a normal display box.
+        assertEquals(74, WindowLayout.wideKeyHeightDp(600))
+        // The shortest wide window still gets touchable keys.
+        assertEquals(50, WindowLayout.wideKeyHeightDp(480))
+        assertEquals(48, WindowLayout.wideKeyHeightDp(400))
+        assertEquals(470, WindowLayout.keypadHeightDp(88))
+    }
+
+    @Test
+    fun tabletPortraitKeypadHasPhoneSizedKeysInACappedColumn() {
+        assertEquals(350, WindowLayout.tabletKeypadHeightDp())
         assertEquals(600, WindowLayout.tabletColumnWidthDp(800))
         assertEquals(600, WindowLayout.tabletColumnWidthDp(673))
         assertEquals(520, WindowLayout.tabletColumnWidthDp(520))

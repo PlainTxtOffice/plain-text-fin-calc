@@ -119,7 +119,7 @@ final class AppReviewWalkthroughUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "No session name field")
         field.typeText("Books Reconciliation")
         pause(2)
-        app.buttons["Start"].tap()
+        app.alerts.buttons["Start Session"].tap()
         XCTAssertTrue(app.staticTexts["Books Reconciliation"].waitForExistence(timeout: 5), "No session title")
         pause(2)
         calculate(["1800", "plus", "245.5"])

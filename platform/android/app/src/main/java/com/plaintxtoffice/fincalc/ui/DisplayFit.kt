@@ -51,6 +51,14 @@ object DisplayFit {
     }
 
     /**
+     * Fixed height of a one-line text box: its minimum, or its largest text's line plus padding if that is
+     * taller. Sized once for the largest text, the box keeps its height as the text shrinks to fit, so the
+     * keypad below it never moves while you type.
+     */
+    fun lineBoxHeightPx(minHeightPx: Int, largestLineHeightPx: Int, verticalPaddingPx: Int): Int =
+        maxOf(minHeightPx, largestLineHeightPx + verticalPaddingPx)
+
+    /**
      * Text size at which a single line fits [available] pixels, given its width [widthAtFull] at [fullSp].
      * Never below [minScale] of the full size; text that is still too wide is truncated by the view.
      */

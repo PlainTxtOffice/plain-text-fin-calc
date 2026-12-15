@@ -44,6 +44,10 @@ struct FeedbackTests {
         ])
     }
 
+    @Test func bugReportHintUsesTheSharedWording() {
+        #expect(Feedback.bugReportHint == "For a bug, please include what you did and what happened.")
+    }
+
     @Test func webFormIsTheFeedbackPage() {
         #expect(Links.feedbackForm.absoluteString == "https://plaintxtoffice.com/feedback/")
     }

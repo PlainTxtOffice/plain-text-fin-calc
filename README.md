@@ -8,7 +8,7 @@
 <h1 align="center">PlainTextFinCalc</h1>
 
 <p align="center">
-  A decimal calculator for everyday figures and financial calculations, with a saved calculation history.
+  A high precision calculator for everyday figures and financial calculations, with a saved calculation history.
 </p>
 
 <p align="center">
@@ -104,8 +104,9 @@ Calculator view from an earlier Android release, under the app's former name.
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Android | [Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc) | Version 0.5.0 |
-| Windows | [Latest installer](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe) | Version 0.1.1, signed installer |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.plaintxtoffice.fincalc) | Version 1.1.0 |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9PG99T2RP05D) | Version 0.1.1, updates automatically |
+| Windows | [Latest installer](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe) | Version 0.2.0, signed installer |
 
 ## User Manual
 

@@ -19,8 +19,8 @@ android {
         // Keep the validated API 36 behavior; an API 37 target migration needs separate device testing.
         //noinspection AndroidLintOldTargetApi
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5.0"
+        versionCode = 11
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }

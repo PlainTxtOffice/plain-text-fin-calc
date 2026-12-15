@@ -102,4 +102,29 @@ class DisplayFitTest {
         assertEquals(34f, DisplayFit.displayTextSp(1, compact = true), 0f)
         assertEquals(22f, DisplayFit.displayTextSp(25, compact = true), 0f)
     }
+
+    /** The display box is sized once for its first, largest text; no longer entry may need a taller line. */
+    @Test fun shortestEntryHasTheLargestDisplayText() {
+        for (compact in listOf(false, true)) {
+            val first = DisplayFit.displayTextSp(1, compact)
+            for (length in 1..400) assertTrue("length $length", DisplayFit.displayTextSp(length, compact) <= first)
+        }
+    }
+
+    @Test fun lineBoxKeepsItsMinimumWhenTheTextFits() {
+        assertEquals(189, DisplayFit.lineBoxHeightPx(189, 150, 21))
+    }
+
+    @Test fun lineBoxGrowsToHoldItsLargestLine() {
+        // A larger system font: a 44sp line at 1.3 times is taller than the 72dp minimum.
+        assertEquals(240, DisplayFit.lineBoxHeightPx(189, 219, 21))
+    }
+
+    @Test fun lineBoxHeightDoesNotDependOnTheCurrentText() {
+        val heights = (1..60).map { length ->
+            DisplayFit.lineBoxHeightPx(189, (DisplayFit.displayTextSp(1, false) * 3.4f).toInt(), 21)
+                .also { assertTrue(DisplayFit.displayTextSp(length, false) <= DisplayFit.displayTextSp(1, false)) }
+        }
+        assertEquals(1, heights.toSet().size)
+    }
 }

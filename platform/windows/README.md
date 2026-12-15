@@ -10,8 +10,8 @@ documentation and assets remain at repository level.
 
 ## RPN input mode
 
-RPN (reverse Polish notation) is an optional input mode, in development and
-not in a released build. **Algebraic** stays the default. It is saved as
+RPN (reverse Polish notation) is an optional input mode, in version
+0.1.1 and later. **Algebraic** stays the default. It is saved as
 `"input_mode": "algebraic"` or `"rpn"` in `data/settings.json`.
 
 - Graphical window: choose **Edit** > **Settings...** and set **Input mode**

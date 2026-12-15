@@ -163,9 +163,12 @@ def test_input_mode_row_and_explanation_text():
         return form.itemAt(row, QFormLayout.ItemRole.FieldRole).widget()
 
     labels = [row_label(row) for row in range(form.rowCount())]
-    assert labels[:4] == ["Decimal places:", "Input mode:", "", "Appearance:"]
-    assert row_field(1) is dialog._input_mode_combo
-    assert row_field(2) is dialog._input_mode_note
+    assert labels[:5] == [
+        "Decimal places:", "", "Input mode:", "", "Appearance:",
+    ]
+    assert row_field(1) is dialog._commas_check
+    assert row_field(2) is dialog._input_mode_combo
+    assert row_field(3) is dialog._input_mode_note
     assert dialog._input_mode_note.wordWrap()
     assert dialog._input_mode_note.text() == (
         "In RPN mode, numbers go onto a stack with ENTER and each operator "

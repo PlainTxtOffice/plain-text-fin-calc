@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.net.toUri
+import com.plaintxtoffice.fincalc.R
 
 /** The app's page on plaintxtoffice.com. */
 const val WEBSITE_URL = "https://plaintxtoffice.com/apps/plain-text-fin-calc/"
@@ -24,6 +25,8 @@ const val TERMS_URL = "https://plaintxtoffice.com/apps/plain-text-fin-calc/terms
 const val USER_MANUAL_URL = "https://github.com/PlainTxtOffice/plain-text-fin-calc/blob/main/docs/USER_MANUAL.md"
 /** The feedback web form, for people without an email app. */
 const val FEEDBACK_FORM_URL = "https://plaintxtoffice.com/feedback/"
+/** The hint the Plain Text Office apps show above Report a Bug. */
+const val BUG_REPORT_HINT = "For a bug, please include what you did and what happened."
 /** Bug reports and feature requests. */
 const val FEEDBACK_EMAIL = "feedback@plaintxtoffice.com"
 
@@ -83,9 +86,12 @@ private fun Context.dialogRow(title: String, onClick: () -> Unit): TextView = Te
 fun Context.sendFeedback(version: String, build: Long) {
     val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, 0) }
     content.addView(TextView(this).apply {
-        text = "Found a problem or have an idea? Report a Bug and Request a Feature open a draft in your email " +
-            "app with your app version, Android version, and device model filled in. Your calculations are " +
-            "not included. Use the Web Form opens a form in your browser. Nothing is sent unless you send it."
+        setText(R.string.feedback_intro)
+        setPadding(dp(24), 0, dp(24), dp(8))
+    })
+    content.addView(TextView(this).apply {
+        // A bare TextView uses the muted colour, which sets the hint apart from the intro.
+        text = BUG_REPORT_HINT
         setPadding(dp(24), 0, dp(24), dp(8))
     })
     val dialog = AlertDialog.Builder(this).setTitle("Send Feedback")
@@ -130,7 +136,7 @@ fun Context.showAbout(version: String, build: Long) {
     }
     content.addView(centered("PlainTextFinCalc", 22f).apply { setTextColor(primaryTextColor()) })
     content.addView(centered(versionLine(version, build), 15f))
-    content.addView(centered("A decimal calculator for precise calculations.", 15f).apply {
+    content.addView(centered(getString(R.string.about_tagline), 15f).apply {
         setPadding(dp(24), dp(4), dp(24), dp(12))
     })
     val dialog = AlertDialog.Builder(this).setTitle("About")

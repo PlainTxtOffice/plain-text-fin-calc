@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from plain_text_fin_calc.config.settings import InputMode
 
 # Keep in sync with [project] version in platform/windows/pyproject.toml.
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.2.0"
 
 SHORTCUTS_TEXT = (
     "Enter / Return — evaluate the expression\n"

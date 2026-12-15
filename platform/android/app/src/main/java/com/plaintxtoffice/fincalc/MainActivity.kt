@@ -127,9 +127,9 @@ class MainActivity : ComponentActivity() {
             setSingleLine()
             hint = getString(R.string.session_name)
         }
-        val dialog = AlertDialog.Builder(context).setTitle(R.string.start_session)
+        val dialog = AlertDialog.Builder(context).setTitle(R.string.start_session_confirm)
             .setView(input).setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.start_session) { _, _ -> model.setTapeSession(input.text.toString()) }
+            .setPositiveButton(R.string.start_session_confirm) { _, _ -> model.setTapeSession(input.text.toString()) }
             .show()
         val start = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         start.isEnabled = false

@@ -117,6 +117,15 @@ def _read_theme(raw: object) -> Theme:
     return DEFAULT_THEME
 
 
+def _read_commas(raw: object) -> bool:
+    """Return False only for a saved false.
+
+    A missing key, null, or another type reads as on, so settings files saved
+    before the setting existed show commas.
+    """
+    return raw is not False
+
+
 def _read_input_mode(raw: object) -> InputMode:
     """Return "rpn" only for that exact saved string.
 
@@ -206,6 +215,7 @@ def load_settings(path: Path) -> Settings:
             minimum=0,
             maximum=MAX_DECIMAL_PLACES,
         ),
+        commas_in_numbers=_read_commas(raw.get("commas_in_numbers")),
         theme=_read_theme(raw.get("theme")),
         max_history_entries=_read_history_cap(raw),
         text_tape=_read_text_tape(raw.get("text_tape")),

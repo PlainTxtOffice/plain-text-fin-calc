@@ -19,7 +19,6 @@ struct RootView: View {
     @SceneStorage("rpn.liftEnabled") private var savedRPNLiftEnabled = true
     @SceneStorage("rpn.keys") private var savedRPNKeys = ""
     @Environment(\.colorScheme) private var deviceScheme
-    @FocusState private var hasKeyboardFocus: Bool
 
     var body: some View {
         let colors = ThemeColors.colors(
@@ -32,40 +31,85 @@ struct RootView: View {
                     entries: session.history.entries(for: session.settings.activeSession),
                     inputMode: inputMode,
                     colors: colors,
-                    formatResult: session.formatResult,
+                    formatResult: session.showResult,
+                    showNumbers: session.showNumbers,
                     onSelect: session.insertResult,
                 )
                 let display = DisplayView(
-                    expression: session.displayText,
-                    yRegister: session.isRPN ? session.rpnYText : nil,
+                    expression: session.shownDisplayText,
+                    plainExpression: session.displayText,
+                    yRegister: session.isRPN ? session.shownYText : nil,
                     status: session.statusText,
                     colors: colors,
                 )
-                if proxy.size.width > proxy.size.height {
-                    // Landscape: tape on the left, display and keypad right.
-                    HStack(spacing: 10) {
-                        tape.frame(width: (proxy.size.width - 10) / 2.3)
-                        VStack(spacing: 10) {
-                            display
-                            KeypadView(
+                let layout = CalculatorLayout.choose(
+                    width: proxy.size.width, height: proxy.size.height,
+                )
+                let metrics = CalculatorLayout.Metrics.self
+                Group {
+                    switch layout {
+                    case .wide:
+                        // Calculator on the left, History panel on the right
+                        // reading top to bottom, oldest first.
+                        HStack(spacing: metrics.historyPanelGap) {
+                            // The display takes the height above the keypad,
+                            // its result at the foot.
+                            VStack(spacing: metrics.displayKeypadGap) {
+                                DisplayView(
+                                    expression: session.shownDisplayText,
+                                    plainExpression: session.displayText,
+                                    yRegister: session.isRPN ? session.shownYText : nil,
+                                    status: session.statusText,
+                                    colors: colors,
+                                    fillsHeight: true,
+                                )
+                                keypad(inputMode: inputMode, colors: colors)
+                                    .frame(height: CalculatorLayout.wideKeypadHeight(areaHeight: proxy.size.height))
+                            }
+                            TapeView(
+                                entries: session.history.entries(for: session.settings.activeSession),
                                 inputMode: inputMode,
                                 colors: colors,
-                                onKey: press,
+                                formatResult: session.showResult,
+                                showNumbers: session.showNumbers,
+                                onSelect: session.insertResult,
+                                isSidePanel: true,
                             )
+                            .frame(width: CalculatorLayout.historyPanelWidth(areaWidth: proxy.size.width))
+                        }
+                    case .tabletPortrait:
+                        // History on top, the display across the full width
+                        // (the owner's choice, 2026-12-14), then the keypad
+                        // in a centered column.
+                        VStack(spacing: 10) {
+                            tape
+                            display
+                            keypad(inputMode: inputMode, colors: colors)
+                                .frame(
+                                    width: CalculatorLayout.portraitColumnWidth(areaWidth: proxy.size.width),
+                                    height: metrics.portraitKeypadHeight,
+                                )
+                        }
+                    case .phoneLandscape:
+                        // History on the left, display and keypad right.
+                        HStack(spacing: 10) {
+                            tape.frame(width: (proxy.size.width - 10) / 2.3)
+                            VStack(spacing: 10) {
+                                display
+                                keypad(inputMode: inputMode, colors: colors)
+                            }
+                        }
+                    case .phonePortrait:
+                        VStack(spacing: 10) {
+                            tape
+                            display
+                            keypad(inputMode: inputMode, colors: colors)
+                                .frame(height: proxy.size.height * 0.5)
                         }
                     }
-                } else {
-                    VStack(spacing: 10) {
-                        tape
-                        display
-                        KeypadView(
-                            inputMode: inputMode,
-                            colors: colors,
-                            onKey: press,
-                        )
-                        .frame(height: proxy.size.height * 0.5)
-                    }
                 }
+                .environment(\.calculatorTextScale, layout.textScale)
+                .environment(\.historyFontSizes, layout.historyFontSizes)
             }
             .safeAreaInset(edge: .top, alignment: .leading) {
                 if let tape = session.settings.activeSession {
@@ -102,7 +146,7 @@ struct RootView: View {
         .alert("Start Session", isPresented: $namingSession) {
             TextField("Session name", text: $sessionName)
             Button("Cancel", role: .cancel) {}
-            Button("Start") {
+            Button("Start Session") {
                 if let tape = TapeSession(name: sessionName) {
                     session.setTapeSession(tape)
                 }
@@ -114,13 +158,13 @@ struct RootView: View {
                 session.applySettings(settings)
             }
         }
-        // Hardware keyboards (iPad, simulator) type straight into the keypad.
-        .focusable()
-        .focused($hasKeyboardFocus)
-        .focusEffectDisabled()
-        .onKeyPress(phases: .down, action: pressHardwareKey)
+        // Hardware keyboards type straight into the keypad through a UIKit
+        // first responder; SwiftUI focus never reached it on a real iPad.
+        .background {
+            HardwareKeyCatcher(isRPN: session.isRPN, onAction: pressHardwareKey)
+                .frame(width: 0, height: 0)
+        }
         .onAppear {
-            hasKeyboardFocus = true
             restoreSavedInput()
         }
         .onChange(of: session.inputTokens) { _, tokens in
@@ -146,6 +190,10 @@ struct RootView: View {
         .onChange(of: session.settings.inputMode) {
             store(session.savedInput)
         }
+    }
+
+    private func keypad(inputMode: InputMode, colors: ThemeColors) -> some View {
+        KeypadView(inputMode: inputMode, colors: colors, onKey: press)
     }
 
     @ToolbarContentBuilder
@@ -230,34 +278,15 @@ struct RootView: View {
         }
     }
 
-    private func pressHardwareKey(_ keyPress: KeyPress) -> KeyPress.Result {
-        switch keyPress.key {
-        case .return:
-            session.evaluate()
-        case .escape:
-            session.clear()
-        case .delete:
-            session.backspace()
-        default:
-            let character = keyPress.characters
-            // The RPN keypad has no parentheses.
-            if session.isRPN, character == "(" || character == ")" {
-                return .ignored
-            }
-            if character.lowercased() == "l" {
-                session.addSymbol("log")
-            } else if "0123456789.+-*/^()".contains(character),
-                      character.count == 1
-            {
-                session.addSymbol(character)
-            } else {
-                return .ignored
-            }
+    private func pressHardwareKey(_ action: HardwareKeyAction) {
+        switch action {
+        case .symbol(let symbol): session.addSymbol(symbol)
+        case .evaluate: session.evaluate()
+        case .clear: session.clear()
+        case .backspace: session.backspace()
         }
-        return .handled
     }
 }
-
 /// History exported as a shareable CSV file.
 private struct HistoryCSV: Transferable {
     let text: String

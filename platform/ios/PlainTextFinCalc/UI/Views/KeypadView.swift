@@ -86,6 +86,7 @@ struct KeypadView: View {
     let onKey: (KeypadKey) -> Void
 
     @State private var tapCount = 0
+    @Environment(\.calculatorTextScale) private var textScale
 
     private static let algebraicTopRow: [KeypadKey] = [
         .symbol("log"), .symbol("("), .symbol(")"), .clear,
@@ -148,7 +149,7 @@ struct KeypadView: View {
             onKey(key)
         } label: {
             Text(key.label)
-                .font(.system(size: 24, weight: .medium, design: .rounded))
+                .font(.system(size: 24 * textScale, weight: .medium, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 // Keeps word labels such as ENTER and DROP off the key edges.

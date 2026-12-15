@@ -12,6 +12,7 @@ from plain_text_fin_calc.domains.calc.errors import EvaluationError
 from plain_text_fin_calc.domains.calc.formatting import (
     format_history_line,
     format_stack_lines,
+    group_numbers_in_text,
 )
 
 if TYPE_CHECKING:
@@ -77,14 +78,20 @@ class CalculatorApp(App[None]):
             self.session.rpn,
             self.session.settings.decimal_places,
         )
-        return "  ".join(lines) if lines else _RPN_IDLE_TEXT
+        return self._shown("  ".join(lines)) if lines else _RPN_IDLE_TEXT
+
+    def _shown(self, text: str) -> str:
+        """Group the numbers in output text when the setting is on."""
+        if self.session.settings.commas_in_numbers:
+            return group_numbers_in_text(text)
+        return text
 
     def _refresh_tape(self) -> None:
         tape = self.query_one("#tape", RichLog)
         tape.clear()
         decimal_places = self.session.settings.decimal_places
         for entry in self.session.history.entries:
-            tape.write(format_history_line(entry, decimal_places))
+            tape.write(self._shown(format_history_line(entry, decimal_places)))
 
     def on_mount(self) -> None:
         """Display the saved tape and focus expression entry."""
@@ -111,7 +118,7 @@ class CalculatorApp(App[None]):
         except (EvaluationError, OSError) as error:
             output.update(f"Error: {error}")
             return
-        output.update(shown)
+        output.update(self._shown(shown))
         self._refresh_tape()
         event.input.clear()
 

@@ -14,6 +14,8 @@
     <string name="settings_decimal_places">Decimal places shown</string>
     <string name="settings_all_digits">All stored digits</string>
     <string name="settings_rounding_explanation">Applies to results shown in the calculator and history. Display rounding does not change saved results or later calculations.</string>
+    <string name="settings_number_commas">Commas in numbers</string>
+    <string name="settings_number_commas_explanation">Commas appear on screen only. Copied and exported numbers stay plain.</string>
     <string name="settings_input_mode">Input mode</string>
     <string name="settings_input_mode_algebraic">Algebraic</string>
     <string name="settings_input_mode_rpn">RPN (reverse Polish notation)</string>
@@ -38,10 +40,15 @@
     <string name="rpn_y_description_empty">Y register, empty</string>
     <string name="action_done">Done</string>
     <string name="send_feedback">Send Feedback</string>
+    <!-- The About screen's line under the version; matches the website. -->
+    <string name="about_tagline">A high precision calculator for financial and everyday tasks.</string>
+    <string name="feedback_intro">Found a problem or have an idea? Report a Bug and Request a Feature open a draft in your email app with your app version, Android version, and device model filled in. Your calculations are not included. Use the Web Form opens a form in your browser. Nothing is sent unless you send it.</string>
     <string name="about">About</string>
     <string name="settings_button">Settings</string>
     <string name="history_button">History</string>
     <string name="start_session">Start Session…</string>
+    <!-- The dialog's title and confirm button: no ellipsis, since the button starts the session. -->
+    <string name="start_session_confirm">Start Session</string>
     <string name="end_session">End Session</string>
     <string name="session_name">Session name</string>
     <string name="export_text">Export Text</string>

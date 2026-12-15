@@ -8,8 +8,12 @@ import android.view.HapticFeedbackConstants
 import android.widget.Button
 import android.widget.GridLayout
 import com.plaintxtoffice.fincalc.R
+import com.plaintxtoffice.fincalc.domains.calc.groupDigits
 
 /** Display forms for operator tokens; tokens, saved history, and CSV export stay ASCII. */
+/** Numbers as shown on screen: with thousands commas when [commas] is on (see [groupDigits]), otherwise plain. */
+fun shownNumbers(text: String, commas: Boolean): String = if (commas) groupDigits(text) else text
+
 object KeyLabels {
     fun format(text: String): String = text.replace('*', '×').replace('/', '÷').replace('-', '−')
 }

@@ -12,6 +12,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMainWindow, QPushButton
 
 from plain_text_fin_calc.ui.gui import feedback
+from plain_text_fin_calc.ui.gui.dialogs.help_dialogs import APP_VERSION
 from plain_text_fin_calc.ui.gui.menus.menu_bar import MenuBarCallbacks, build_menu_bar
 
 
@@ -70,7 +71,7 @@ def test_mailto_names_feature_requests_and_encodes_reserved_characters() -> None
 
 
 def test_version_comes_from_installed_metadata() -> None:
-    assert feedback.app_version("fin-calc") == "0.1.1"
+    assert feedback.app_version("fin-calc") == APP_VERSION
     assert feedback.app_version("no-such-distribution") == "unknown"
 
 
@@ -83,7 +84,9 @@ def test_bug_button_drafts_email_and_closes(opened) -> None:
     assert len(opened) == 1
     query = parse_qs(urlsplit(opened[0]).query)
     assert query["subject"] == ["Fin Calc bug report (Windows)"]
-    assert query["body"][0].startswith("\r\n\r\nFin Calc 0.1.1\r\nInstall: Source\r\nWindows ")
+    assert query["body"][0].startswith(
+        f"\r\n\r\nFin Calc {APP_VERSION}\r\nInstall: Source\r\nWindows "
+    )
     assert dialog.result() == feedback.FeedbackDialog.DialogCode.Accepted
 
 

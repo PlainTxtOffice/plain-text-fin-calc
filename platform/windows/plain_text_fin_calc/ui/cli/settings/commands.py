@@ -23,16 +23,23 @@ def show_settings(session: CalculatorSession) -> None:
     places = settings.decimal_places
     cap = settings.max_history_entries
     typer.echo(f"decimal_places = {'full' if places is None else places}")
+    typer.echo(
+        f"commas_in_numbers = {'on' if settings.commas_in_numbers else 'off'}"
+        " (graphical and terminal interfaces)",
+    )
     typer.echo(f"input_mode = {settings.input_mode}")
     typer.echo(f"max_history_entries = {'unlimited' if cap is None else cap}")
     typer.echo(f"theme = {settings.theme} (graphical interface)")
     typer.echo(
         f"Use config decimal_places <0-{MAX_DECIMAL_PLACES}|full>, "
+        "config commas_in_numbers <on|off>, "
         "config input_mode <algebraic|rpn>, "
         f"config max_history_entries <{MIN_HISTORY_CAP}-{MAX_HISTORY_CAP}"
         "|unlimited>, or config theme <system|light|dark>.\n"
         "Decimal places controls display only; saved results keep full "
-        "calculation precision. In RPN mode, enter numbers and operators "
+        "calculation precision. Commas in numbers changes only what the "
+        "graphical and terminal interfaces show; this command line's output "
+        "stays plain. In RPN mode, enter numbers and operators "
         "separated by spaces, such as 3 4 +. Changing the input mode clears "
         "the stack. History is kept. History limits apply on the next "
         "calculation or restart. Theme does not change this console window."

@@ -169,7 +169,7 @@ class TestInputMode:
         write_settings(original, path)
         raw = json.loads(path.read_text(encoding="utf-8"))
         assert raw["input_mode"] == "rpn"
-        assert list(raw)[-1] == "input_mode"
+        assert list(raw)[-2:] == ["input_mode", "commas_in_numbers"]
         assert load_settings(path) == original
 
     def test_default_mode_is_always_written(self, tmp_path):

@@ -308,6 +308,22 @@ final class CalculatorSession {
         Formatting.formatResult(result, decimalPlaces: settings.decimalPlaces)
     }
 
+    /// Text as it appears on screen: numbers get thousands commas when
+    /// the setting is on. Display only; never parse the result back.
+    func showNumbers(_ text: String) -> String {
+        settings.thousandsCommas ? Formatting.groupNumbers(in: text) : text
+    }
+
+    /// A stored result as a history row shows it: rounded, then grouped.
+    func showResult(_ result: String) -> String {
+        showNumbers(formatResult(result))
+    }
+
+    /// The display line as shown on screen; `displayText` stays plain.
+    var shownDisplayText: String { showNumbers(displayText) }
+    /// The Y register as shown on screen.
+    var shownYText: String { showNumbers(rpnYText) }
+
     /// Block until queued history writes finish, e.g. before suspension.
     func waitForPendingWrites() {
         writeQueue.sync {}

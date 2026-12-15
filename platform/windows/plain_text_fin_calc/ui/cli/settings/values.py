@@ -23,6 +23,13 @@ def _bounded_integer(value: str, minimum: int, maximum: int) -> int:
     raise ValueError(msg)
 
 
+def _on_or_off(value: str) -> bool:
+    if value in {"on", "off"}:
+        return value == "on"
+    msg = "Commas in numbers must be on or off."
+    raise ValueError(msg)
+
+
 def parse_setting(settings: Settings, name: str, value: str) -> Settings:
     """Return a changed copy, rejecting unknown names and invalid values."""
     name = name.lower().replace("-", "_")
@@ -34,6 +41,8 @@ def parse_setting(settings: Settings, name: str, value: str) -> Settings:
             else _bounded_integer(value, 0, MAX_DECIMAL_PLACES)
         )
         return replace(settings, decimal_places=places)
+    if name == "commas_in_numbers":
+        return replace(settings, commas_in_numbers=_on_or_off(value))
     if name == "max_history_entries":
         cap = (
             None

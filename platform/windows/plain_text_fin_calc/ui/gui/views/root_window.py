@@ -37,7 +37,11 @@ from plain_text_fin_calc.config.settings import Settings
 from plain_text_fin_calc.domains.calc.errors import EvaluationError
 from plain_text_fin_calc.domains.calc.evaluator import evaluate, result_text
 from plain_text_fin_calc.domains.calc.expression import ExpressionBuilder
-from plain_text_fin_calc.domains.calc.formatting import format_result
+from plain_text_fin_calc.domains.calc.formatting import (
+    format_result,
+    group_numbers_in_text,
+    group_thousands,
+)
 from plain_text_fin_calc.domains.calc.history import (
     History,
     HistoryEntry,
@@ -59,6 +63,10 @@ from plain_text_fin_calc.ui.gui.views.theme import (
     get_theme,
     resolve_theme_name,
 )
+
+# The export's suggested name, without its extension: the same as Android's,
+# plain-text-fin-calc-history.csv or .txt.
+EXPORT_FILE_STEM = "plain-text-fin-calc-history"
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -151,6 +159,7 @@ class RootWindow(QMainWindow):
         layout.addWidget(self._keypad, stretch=4)
 
         self._tape.set_decimal_places(self._settings.decimal_places)
+        self._tape.set_commas(self._settings.commas_in_numbers)
         self._apply_theme_styles()
         QApplication.styleHints().colorSchemeChanged.connect(
             self._on_system_scheme_changed,
@@ -255,7 +264,9 @@ class RootWindow(QMainWindow):
         self._builder.insert_result(result_str)
         self._display.clear_status()
         self._display.set_expression(
-            format_result(result_str, self._settings.decimal_places),
+            self._shown_number(
+                format_result(result_str, self._settings.decimal_places),
+            ),
         )
 
     def _on_clear(self) -> None:
@@ -357,7 +368,7 @@ class RootWindow(QMainWindow):
         selected_path, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Export History",
-            str(EXPORTS_DIR / "history"),
+            str(EXPORTS_DIR / EXPORT_FILE_STEM),
             f"CSV Files (*.csv);;{text_filter}",
         )
         if not selected_path:
@@ -422,6 +433,7 @@ class RootWindow(QMainWindow):
 
         self._history.trim_to(new_settings.max_history_entries)
         self._tape.set_decimal_places(new_settings.decimal_places)
+        self._tape.set_commas(new_settings.commas_in_numbers)
         self._refresh_tape()
         self._persist_history()
 
@@ -476,7 +488,9 @@ class RootWindow(QMainWindow):
         display, and the Y line shows the register above it.
         """
         if not self._is_rpn():
-            self._display.set_expression(self._builder.to_display())
+            self._display.set_expression(
+                self._shown_text(self._builder.to_display()),
+            )
             return
         places = self._settings.decimal_places
         stack = self._rpn
@@ -487,7 +501,25 @@ class RootWindow(QMainWindow):
         else:
             shown_x = ""
         shown_y = stack.visible_y
-        self._display.set_expression(shown_x)
+        self._display.set_expression(self._shown_number(shown_x))
         self._display.set_y(
-            None if shown_y is None else format_result(shown_y, places),
+            None
+            if shown_y is None
+            else self._shown_number(format_result(shown_y, places)),
+        )
+
+    def _shown_number(self, number: str) -> str:
+        """Group a display number with commas when the setting is on."""
+        return (
+            group_thousands(number)
+            if self._settings.commas_in_numbers
+            else number
+        )
+
+    def _shown_text(self, text: str) -> str:
+        """Group each number in display text when the setting is on."""
+        return (
+            group_numbers_in_text(text)
+            if self._settings.commas_in_numbers
+            else text
         )

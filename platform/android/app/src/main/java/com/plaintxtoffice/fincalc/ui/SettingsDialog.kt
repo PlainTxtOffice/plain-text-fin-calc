@@ -19,6 +19,34 @@ fun historyCap(typed: String, unlimited: Boolean, current: Int?): Int? {
     return requested.coerceIn(1, 10000)
 }
 
+/**
+ * Whether choices whose natural widths are [choiceWidths] fit side by side in [availableWidth]. When they
+ * do not, as with very large text on a narrow phone, the Appearance choices stack instead of breaking a
+ * word such as "System" across two lines.
+ */
+fun choicesFitInOneRow(choiceWidths: List<Int>, availableWidth: Int): Boolean = choiceWidths.sum() <= availableWidth
+
+/** The Appearance choices: one row of three, stacked only when the text is too large to fit across. */
+private class AppearanceChoices(context: Context) : RadioGroup(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val oneRow = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || run {
+            val natural = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            val widths = (0 until childCount).map { index ->
+                getChildAt(index).run { measure(natural, natural); measuredWidth }
+            }
+            choicesFitInOneRow(widths, MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight)
+        }
+        orientation = if (oneRow) HORIZONTAL else VERTICAL
+        for (index in 0 until childCount) {
+            (getChildAt(index).layoutParams as LinearLayout.LayoutParams).apply {
+                width = if (oneRow) LayoutParams.WRAP_CONTENT else LayoutParams.MATCH_PARENT
+                weight = if (oneRow) 1f else 0f
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}
+
 /** An open Settings dialog and its scrolling form, so the activity can reopen it at the same place. */
 class SettingsScreen(val dialog: AlertDialog, val scroll: ScrollView)
 
@@ -74,6 +102,12 @@ fun showSettings(
         apply(current.copy(decimalPlaces = if (position == 0) null else position - 1))
     }
     form.addView(note(R.string.settings_rounding_explanation))
+    form.addView(Switch(context).apply {
+        setText(R.string.settings_number_commas)
+        isChecked = settings.numberCommas
+        setOnCheckedChangeListener { _, checked -> apply(current.copy(numberCommas = checked)) }
+    })
+    form.addView(note(R.string.settings_number_commas_explanation))
     choices(context.getString(R.string.settings_input_mode),
         listOf(context.getString(R.string.settings_input_mode_algebraic), context.getString(R.string.settings_input_mode_rpn)),
         if (settings.inputMode == "rpn") 1 else 0) { position ->
@@ -83,8 +117,7 @@ fun showSettings(
 
     // Appearance: one row of three choices, never a dropdown.
     form.addView(TextView(context).apply { setText(R.string.settings_appearance) })
-    val appearance = RadioGroup(context).apply {
-        orientation = RadioGroup.HORIZONTAL
+    val appearance = AppearanceChoices(context).apply {
         contentDescription = context.getString(R.string.settings_appearance)
         setPadding(0, 0, 0, context.dp(16))
     }
@@ -94,7 +127,7 @@ fun showSettings(
             text = title
             tag = name
             isChecked = settings.theme == name
-        }, RadioGroup.LayoutParams(0, RadioGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }, RadioGroup.LayoutParams(RadioGroup.LayoutParams.WRAP_CONTENT, RadioGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
     form.addView(appearance)
 

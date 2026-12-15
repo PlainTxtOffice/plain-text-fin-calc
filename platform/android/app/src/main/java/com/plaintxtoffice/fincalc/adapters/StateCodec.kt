@@ -21,6 +21,12 @@ data class StoredState(
 
 /** JSON conversion only; invalid preference fields fall back independently. */
 object StateCodec {
+    /**
+     * Written with the settings since 1.0.0. A file without it comes from 0.5.0 or earlier, whose only
+     * themes were Dark and Light, with Dark preselected; it saved "dark" whether or not the user chose it.
+     */
+    const val SETTINGS_FORMAT = 2
+
     private fun bounded(value: JsonElement?, minimum: Int, maximum: Int): Int? {
         if (value == null || !value.isJsonPrimitive || !value.asJsonPrimitive.isNumber) return null
         val raw = value.toString()
@@ -35,11 +41,20 @@ object StateCodec {
         val root = JsonParser.parseString(text).asJsonObject
         val preferences = root.getAsJsonObject("settings") ?: JsonObject()
         val cap = preferences.get("max_history_entries")
+        val fromBefore100 = (bounded(preferences.get("format"), 0, Int.MAX_VALUE) ?: 1) < SETTINGS_FORMAT
         val settings = Settings(
             bounded(preferences.get("decimal_places"), 0, 6),
-            when (preferences.get("theme")?.toString()) { "\"light\"" -> "light"; "\"dark\"" -> "dark"; else -> "system" },
+            when (preferences.get("theme")?.toString()) {
+                "\"light\"" -> "light"
+                // The owner's choice: upgraders from 0.5.0 move from Dark to System once, since a chosen
+                // Dark cannot be told from the default. A Dark picked since 1.0.0 is kept.
+                "\"dark\"" -> if (fromBefore100) "system" else "dark"
+                else -> "system"
+            },
             if (cap?.isJsonNull == true) null else bounded(cap, 1, 10000) ?: 1000,
             if (preferences.get("input_mode")?.toString() == "\"rpn\"") "rpn" else "algebraic",
+            // Files from before the setting have no key, and commas are on by default.
+            preferences.get("number_commas")?.toString() != "false",
         )
         val entries = root.getAsJsonArray("history") ?: JsonArray()
         val history = entries.map { entry ->
@@ -70,10 +85,12 @@ object StateCodec {
 
     fun encode(state: StoredState): String {
         val settings = JsonObject().apply {
+            addProperty("format", SETTINGS_FORMAT)
             addProperty("decimal_places", state.settings.decimalPlaces)
             addProperty("theme", state.settings.theme)
             addProperty("max_history_entries", state.settings.maxHistoryEntries)
             addProperty("input_mode", state.settings.inputMode)
+            addProperty("number_commas", state.settings.numberCommas)
         }
         val rows = JsonArray()
         state.history.forEach { entry ->

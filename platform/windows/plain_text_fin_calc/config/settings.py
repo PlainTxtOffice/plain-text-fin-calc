@@ -39,6 +39,10 @@ class Settings:
     input_mode : InputMode
         How calculations are entered: "algebraic" (the default) or "rpn"
         (reverse Polish notation).
+    commas_in_numbers : bool
+        Show a comma between every three digits of large numbers on screen,
+        such as 1,234,567.89 (on by default). Copies, exports, and command
+        line output stay plain.
 
     """
 
@@ -48,3 +52,4 @@ class Settings:
     text_tape: TextTapeFormat = field(default_factory=TextTapeFormat)
     input_mode: InputMode = DEFAULT_INPUT_MODE
     active_session: TapeSession | None = None
+    commas_in_numbers: bool = True

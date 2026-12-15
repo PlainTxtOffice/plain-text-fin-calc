@@ -54,10 +54,12 @@ input mode clears the number being entered and the stack; history is kept.
 
 The layout follows the window's size, not the device's orientation. Phones
 show the history above the display and keypad, or beside them on their side.
-A tablet held upright keeps that order with a taller keypad. A window at least
-840 dp wide and 480 dp high, such as a tablet on its side, shows the display
-and keypad on the left and a History panel on the right, starting from the top
-with new results added underneath. Tablet layouts use text a quarter larger.
+A tablet held upright keeps that order, with the display across the full width
+and the keypad in a centered column. A window at least 840 dp wide and 480 dp high, such as a
+tablet on its side, shows the display and keypad on the left and a History
+panel on the right, filling just over half the width and starting from the top
+with new results added underneath. Tablet layouts use larger text, especially
+in the history.
 
 The top bar has two buttons. **History** (clock icon) holds Start Session,
 End Session, Export Text, Export CSV, and Clear History. **Settings** (gear
@@ -109,7 +111,7 @@ Google Play listing images and guidance are in
 [store assets](assets/store/README.md).
 
 The application ID is `com.plaintxtoffice.fincalc`; the current version is
-`0.5.0` with version code `7`. It compiles against API 37 and targets API 36.
+`1.1.0` with version code `11`. It compiles against API 37 and targets API 36.
 
 ```powershell
 .\gradlew.bat bundleRelease

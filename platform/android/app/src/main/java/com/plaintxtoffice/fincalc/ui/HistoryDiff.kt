@@ -3,7 +3,7 @@ package com.plaintxtoffice.fincalc.ui
 import androidx.recyclerview.widget.DiffUtil
 import com.plaintxtoffice.fincalc.domains.calc.HistoryEntry
 
-/** Preserve retained rows when history is appended, trimmed, or cleared; rebind when precision changes. */
+/** Preserve retained rows when history is appended, trimmed, or cleared; rebind when precision or number commas change. */
 internal fun historyDiff(
     previous: List<HistoryEntry>,
     next: List<HistoryEntry>,

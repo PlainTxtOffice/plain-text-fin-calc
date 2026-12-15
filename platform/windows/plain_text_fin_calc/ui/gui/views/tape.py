@@ -14,7 +14,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from plain_text_fin_calc.domains.calc.formatting import format_history_line
+from plain_text_fin_calc.domains.calc.formatting import (
+    format_history_line,
+    group_numbers_in_text,
+)
 from plain_text_fin_calc.ui.gui.views.theme import get_theme
 
 if TYPE_CHECKING:
@@ -72,6 +75,7 @@ class TapeView(QWidget):
 
         self._results: list[str] = []
         self._decimal_places: int | None = None
+        self._commas = True
 
     def add_entry(self, entry: HistoryEntry, cap: int | None = None) -> None:
         """Append a history entry to the tape and scroll to it."""
@@ -105,6 +109,10 @@ class TapeView(QWidget):
         """Set the display precision used for rendered results."""
         self._decimal_places = decimal_places
 
+    def set_commas(self, enabled: bool) -> None:  # noqa: FBT001
+        """Set whether rendered lines group thousands with commas."""
+        self._commas = enabled
+
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:  # noqa: N802
         """Show a right-click context menu with a Clear History option."""
         if not self._results:
@@ -117,8 +125,9 @@ class TapeView(QWidget):
 
     def _append_item(self, entry: HistoryEntry) -> None:
         """Add a read-only tape row and remember its full-precision result."""
+        line = format_history_line(entry, self._decimal_places)
         item = QListWidgetItem(
-            format_history_line(entry, self._decimal_places),
+            group_numbers_in_text(line) if self._commas else line,
         )
         item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
         self._list.addItem(item)

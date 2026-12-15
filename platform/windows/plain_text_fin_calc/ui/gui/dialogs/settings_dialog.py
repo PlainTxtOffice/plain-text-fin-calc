@@ -90,6 +90,10 @@ class SettingsDialog(QDialog):
             self._precision_combo.findData(settings.decimal_places),
         )
 
+        self._commas_check = QCheckBox("Commas in numbers (1,234,567.89)", self)
+        self._commas_check.setObjectName("commasInNumbers")
+        self._commas_check.setChecked(settings.commas_in_numbers)
+
         self._input_mode_combo = QComboBox()
         self._input_mode_combo.addItem("Algebraic", userData="algebraic")
         self._input_mode_combo.addItem(
@@ -121,6 +125,7 @@ class SettingsDialog(QDialog):
 
         form = QFormLayout()
         form.addRow("Decimal places:", self._precision_combo)
+        form.addRow("", self._commas_check)
         form.addRow("Input mode:", self._input_mode_combo)
         form.addRow("", self._input_mode_note)
         form.addRow("Appearance:", appearance_row)
@@ -203,6 +208,7 @@ class SettingsDialog(QDialog):
         )
         return Settings(
             decimal_places=self._precision_combo.currentData(),
+            commas_in_numbers=self._commas_check.isChecked(),
             active_session=self._session,
             theme=self.selected_appearance(),
             max_history_entries=max_entries,

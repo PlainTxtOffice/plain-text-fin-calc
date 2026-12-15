@@ -25,11 +25,12 @@ class TapeView(
     context: Context, private val colors: ThemeColors, private val reuse: (HistoryEntry) -> Unit,
     /** Start the list at the top, oldest first (wide layout); otherwise the newest sits at the bottom. */
     fromTop: Boolean = false,
-    /** Text size multiplier (see [WindowLayout.textScale]). */
+    /** Text size multiplier (see [WindowLayout.historyTextScale]). */
     textScale: Float = 1f,
 ) : RecyclerView(context) {
     private var entries: List<HistoryEntry> = emptyList()
     private var places: Int? = null
+    private var commas = true
     private val rows = Rows()
     private val resultSp = DisplayFit.TAPE_RESULT_SP * textScale
     private val expressionSp = EXPRESSION_SP * textScale
@@ -40,12 +41,13 @@ class TapeView(
         contentDescription = context.getString(R.string.history_description)
     }
 
-    fun showHistory(history: List<HistoryEntry>, decimalPlaces: Int?) {
-        if (history == entries && decimalPlaces == places) return
+    fun showHistory(history: List<HistoryEntry>, decimalPlaces: Int?, numberCommas: Boolean = true) {
+        if (history == entries && decimalPlaces == places && numberCommas == commas) return
         val historyChanged = history != entries
-        val updates = historyDiff(entries, history, decimalPlaces != places)
+        val updates = historyDiff(entries, history, decimalPlaces != places || numberCommas != commas)
         entries = history
         places = decimalPlaces
+        commas = numberCommas
         updates.dispatchUpdatesTo(rows)
         if (historyChanged && entries.isNotEmpty()) scrollToPosition(entries.lastIndex)
     }
@@ -98,8 +100,8 @@ class TapeView(
         }
         override fun onBindViewHolder(holder: Row, position: Int) {
             val entry = entries[position]
-            val expression = KeyLabels.format(entry.expression)
-            val result = KeyLabels.format(formatResult(entry.result, places))
+            val expression = KeyLabels.format(shownNumbers(entry.expression, commas))
+            val result = KeyLabels.format(shownNumbers(formatResult(entry.result, places), commas))
             holder.expression.text = expression
             holder.result.text = context.getString(R.string.history_result, result)
             holder.result.refit(resultSp, DisplayFit.LINE_MIN_SCALE)

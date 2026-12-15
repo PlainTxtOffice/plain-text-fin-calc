@@ -17,6 +17,9 @@ struct FeedbackView: View {
                         + "Use the Web Form opens a form in your browser. "
                         + "Nothing is sent unless you send it.",
                 )
+                Text(Feedback.bugReportHint)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("feedbackBugReportHint")
             }
             Section {
                 Button("Report a Bug", systemImage: "ladybug") { sendEmail(.bugReport) }

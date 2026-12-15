@@ -3,7 +3,9 @@ package com.plaintxtoffice.fincalc.ui
 import com.plaintxtoffice.fincalc.adapters.StateCodec
 import com.plaintxtoffice.fincalc.config.Settings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsChoicesTest {
@@ -11,6 +13,17 @@ class SettingsChoicesTest {
     fun appearanceChoicesAreSystemLightDarkWithSystemTheDefault() {
         assertEquals(listOf("System", "Light", "Dark"), APPEARANCES.map { it.second })
         assertEquals("system", Settings().theme)
+    }
+
+    @Test
+    fun appearanceChoicesStayInOneRowWhenTheyFit() {
+        assertTrue(choicesFitInOneRow(listOf(200, 160, 160), 600))
+        assertTrue(choicesFitInOneRow(listOf(200, 200, 200), 600))
+    }
+
+    @Test
+    fun appearanceChoicesStackWhenLargeTextCannotFit() {
+        assertFalse(choicesFitInOneRow(listOf(330, 270, 260), 792))
     }
 
     @Test
@@ -23,9 +36,25 @@ class SettingsChoicesTest {
 
     @Test
     fun savedAppearanceIsReadBackAndUnknownNamesMeanSystem() {
-        assertEquals("dark", StateCodec.decode("""{"settings":{"theme":"dark"}}""").settings.theme)
-        assertEquals("system", StateCodec.decode("""{"settings":{"theme":"system"}}""").settings.theme)
-        assertEquals("system", StateCodec.decode("""{"settings":{"theme":"purple"}}""").settings.theme)
+        assertEquals("dark", StateCodec.decode("""{"settings":{"format":2,"theme":"dark"}}""").settings.theme)
+        assertEquals("system", StateCodec.decode("""{"settings":{"format":2,"theme":"system"}}""").settings.theme)
+        assertEquals("system", StateCodec.decode("""{"settings":{"format":2,"theme":"purple"}}""").settings.theme)
+    }
+
+    @Test
+    fun upgradeFrom050MovesDarkToSystemAndKeepsLight() {
+        assertEquals("system", StateCodec.decode("""{"settings":{"theme":"dark"}}""").settings.theme)
+        assertEquals("light", StateCodec.decode("""{"settings":{"theme":"light"}}""").settings.theme)
+    }
+
+    @Test
+    fun darkChosenSince100StaysDarkAfterSaving() {
+        val upgraded = StateCodec.decode("""{"settings":{"theme":"dark","decimal_places":2}}""")
+        val chosenDark = upgraded.copy(settings = upgraded.settings.copy(theme = "dark"))
+        val reread = StateCodec.decode(StateCodec.encode(chosenDark))
+        assertEquals("dark", reread.settings.theme)
+        assertEquals(2, reread.settings.decimalPlaces)
+        assertEquals("system", StateCodec.decode(StateCodec.encode(upgraded)).settings.theme)
     }
 
     @Test

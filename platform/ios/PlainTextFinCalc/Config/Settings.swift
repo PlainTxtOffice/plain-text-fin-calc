@@ -27,6 +27,9 @@ enum InputMode: String, CaseIterable, Sendable {
 struct Settings: Equatable, Sendable {
     /// Decimal places shown for results; nil means full precision.
     var decimalPlaces: Int?
+    /// Commas between thousands in numbers on screen (1,234,567.89);
+    /// copies, exports, and saved data stay plain. On by default.
+    var thousandsCommas = true
     /// Appearance: System, Light, or Dark.
     var theme: Theme = .defaultTheme
     /// Maximum retained history entries; nil means unlimited.

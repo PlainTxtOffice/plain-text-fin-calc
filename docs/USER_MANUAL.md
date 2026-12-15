@@ -1,10 +1,10 @@
 ---
-last_updated: 2026-12-14
-version: 6.9.2
+last_updated: 2026-12-15
+version: 6.10.0
 product_versions:
-  windows: "0.1.1"
-  ios: "1.0.0"
-  android: "0.5.0"
+  windows: "0.2.0"
+  ios: "1.1.0"
+  android: "1.1.0"
 generated_from: "dev-docs/specs/USER_MANUAL_SPEC.instructions.md"
 ---
 
@@ -19,11 +19,11 @@ error. Every successful calculation is saved to a scrolling list called the
 history, which you can reuse, clear, and export as a CSV file. The Windows
 graphical app can also save the history as plain text.
 
-PlainTextFinCalc has an optional RPN (reverse Polish notation) input
-mode, in which numbers go onto a stack and each operator uses the last two
-numbers. RPN mode is in Android 0.5.0 and later and in iOS 1.0.0. The Windows
-app, itself in development, has it in the graphical window, the terminal
-interface, and the command line. See
+PlainTextFinCalc has an optional RPN (reverse Polish notation) input mode, in
+which numbers go onto a stack and each operator uses the last two numbers. RPN
+mode is in Android 0.5.0 and later, in iOS 1.0.0, and in Windows 0.1.1 and
+later. The Windows app has it in the graphical window, the terminal interface,
+and the command line. See
 [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
 <!-- Verified from: platform/ios/PlainTextFinCalc/Config/Settings.swift [InputMode] -->
@@ -38,16 +38,16 @@ running record of their calculations, such as when checking figures or totals.
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/evaluator.py [evaluate] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/views/root_window.py [RootWindow] -->
 
-PlainTextFinCalc runs on three platforms. Each keeps its own saved history
-and settings; nothing is synchronized between them. The Android app is
-available on Google Play, and the Windows app on GitHub Releases. The iOS app
-was not released. PlainTextFinCalc is open source under the MIT License.
+PlainTextFinCalc runs on three platforms. Each keeps its own saved history and
+settings; nothing is synchronized between them. The Android app is available on
+Google Play, and the Windows app on the Microsoft Store and GitHub Releases. The
+iOS app was not released. PlainTextFinCalc is open source under the MIT License.
 
 | Platform | Interfaces | Version | Status |
 | --- | --- | --- | --- |
-| Windows | Graphical window, terminal interface, and command line | 0.1.1 | Available on GitHub Releases |
-| iOS (iPhone and iPad) | Touch app | 1.0.0 | Not released |
-| Android | Touch app | 0.5.0 | Available on Google Play |
+| Windows | Graphical window, terminal interface, and command line | 0.2.0 on GitHub, 0.1.1 on the Microsoft Store | Available on GitHub Releases and the Microsoft Store |
+| iOS (iPhone and iPad) | Touch app | 1.1.0 | Not released |
+| Android | Touch app | 1.1.0 | Available on Google Play |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/cli/app.py [select_interface] -->
 <!-- Verified from: platform/windows/pyproject.toml [project.version] -->
@@ -81,7 +81,9 @@ includes them.
 
 #### Install on Windows
 
-The Windows app comes as a signed installer for 64-bit Windows 10 or 11.
+The Windows app runs on 64-bit Windows 10 or 11. Get it from the
+[Microsoft Store](https://apps.microsoft.com/detail/9PG99T2RP05D), which updates
+it automatically, or use the signed installer from GitHub:
 
 1. Download the latest installer,
    [plain-text-fin-calc-setup.exe](https://github.com/PlainTxtOffice/plain-text-fin-calc/releases/latest/download/plain-text-fin-calc-setup.exe).
@@ -90,10 +92,12 @@ The Windows app comes as a signed installer for 64-bit Windows 10 or 11.
 1. Open **Start** and choose **PlainTextFinCalc**. The calculator window
    opens.
 
-The installer puts the program in
-`C:\Program Files\Plain Text Office\PlainTextFinCalc`. The app keeps your
+The GitHub installer puts the program in
+`C:\Program Files\Plain Text Office\PlainTextFinCalc`. That copy keeps your
 history and settings in `%LOCALAPPDATA%\fin-calc`, so installing a newer
-version keeps them; see [Data Files on Windows](#data-files-on-windows).
+version keeps them. The Microsoft Store copy keeps its own history and
+settings in a separate folder; see
+[Data Files on Windows](#data-files-on-windows).
 
 Developers can also run the app from its source code, as the
 [Windows README](../platform/windows/README.md) describes. Run that way, it
@@ -136,6 +140,36 @@ change the defaults, see [Settings and Preferences](#settings-and-preferences).
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_store.py [load_history, write_history] -->
 <!-- Verified from: platform/ios/PlainTextFinCalc/Config/Settings.swift [Settings] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/config/Settings.kt [Settings] -->
+
+### Uninstall PlainTextFinCalc on Windows
+
+These steps are for the copy installed from GitHub, version 0.2.0 and later.
+Windows removes the Microsoft Store copy's history and
+settings with it; see [Data Files on Windows](#data-files-on-windows).
+
+Deleted data cannot be recovered, so [export your
+history](#export-history-to-csv) to another folder first if you want a copy.
+
+1. Close every PlainTextFinCalc window.
+1. Open Windows **Settings**, and choose **Apps** > **Installed apps**.
+1. Next to PlainTextFinCalc, choose **...** > **Uninstall**, and then choose
+   **Uninstall** again to confirm. The setup window opens.
+1. Choose **Next**, and then choose **Remove Installation**.
+1. Choose what else to remove. Both boxes start unticked, which keeps your
+   data:
+   - **Also remove my settings and history** deletes your settings, your
+     history, and the log files.
+   - **Also remove my exported files** deletes everything in the `exports`
+     folder inside the app's data folder. Files you exported to other folders
+     stay.
+1. Choose **Remove**, and then choose **Finish**. PlainTextFinCalc no longer
+   appears in **Installed apps**.
+
+In version 0.1.1, uninstalling always keeps your data. To remove it, delete the
+[data folder](#data-files-on-windows) yourself.
+
+<!-- Verified from: platform/windows/dev-docs/build_instructions/advanced_installer/plain-text-fin-calc.aip [VerifyRemoveDlg, FC_RemoveSettings, FC_RemoveExports, AI_CustomARPName] -->
+<!-- Verified from: platform/windows/plain_text_fin_calc/adapters/data_removal.py [remove_settings_and_history, remove_exports] -->
 
 ## Starting the Program
 
@@ -190,7 +224,7 @@ What to expect on startup:
   such as `calculate` print their output and return to the system shell. See
   [Use the Windows Command Line](#use-the-windows-command-line).
 
-When **Input mode** is set to RPN (in development), the terminal interface
+When **Input mode** is set to RPN, the terminal interface
 instead shows
 `Enter numbers and operators separated by spaces and press Enter.` and the
 hint `Example: 3 4 + or 100 log`, and the persistent prompt is
@@ -299,8 +333,8 @@ layout details:
 | Platform | Menus | Layout and feedback |
 | --- | --- | --- |
 | Windows graphical window | A menu bar with **File**, **Edit**, and **Help**. | Errors appear in red under the expression. Export and settings messages appear in the status bar at the bottom. You can type on the keyboard instead of clicking keys. |
-| iOS | A **History** menu (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | In portrait, the keypad fills the lower half of the screen. In landscape, the history moves to the left and the display and keypad to the right. Keys and errors give haptic feedback. If iOS closes the app in the background, the expression you were entering returns when you reopen it. |
-| Android | A **History** button (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | In landscape, the history moves to the left and the display and keypad to the right. |
+| iOS | A **History** menu (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | On an iPhone in portrait, the keypad fills the lower half of the screen. On an iPhone in landscape, the history moves to the left and the display and keypad to the right. On an iPad held upright, the history sits above a full-width display and a centered keypad. In a wide window, such as an iPad on its side, the calculator is on the left and the history fills a larger panel on the right, oldest first. Tablet layouts use larger text. Keys and errors give haptic feedback. If iOS closes the app in the background, the expression you were entering returns when you reopen it. |
+| Android | A **History** button (clock icon) on the left of the top bar and a **Settings** button (gear icon) on the right. | On a phone in landscape, the history moves to the left and the display and keypad to the right. On a tablet held upright, the history sits above a full-width display and a centered keypad. In a wide window, such as a tablet on its side, the calculator is on the left and the history fills a larger panel on the right, oldest first. Tablet layouts use larger text. |
 
 The iOS and Android top bar, **Settings**, **About**, and **Send Feedback**
 screens described in this manual are in the development builds. Android 0.5.0
@@ -314,6 +348,9 @@ has one **⋮** menu with the same commands, and its settings have **Save** and
 <!-- Verified from: platform/ios/PlainTextFinCalc.xcodeproj/project.pbxproj [INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone, INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/MainActivity.kt [buildViews] -->
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/CalculatorView.kt [CalculatorView.init] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/ui/WindowLayout.kt [LayoutKind, WindowLayout.kind, WindowLayout.historyFromTop] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/CalculatorLayout.swift [CalculatorLayout.choose, textScale] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/UI/Views/TapeView.swift [isSidePanel] -->
 
 #### Tour the Windows Terminal Interface
 
@@ -524,6 +561,10 @@ On iOS, you can also touch and hold a line, then choose **Use Result**, or
 choose **Copy Result** to copy the full-precision result. The Windows terminal
 interface and command line cannot reuse results.
 
+On iOS and Android, you can also touch and hold the number on the display, then
+choose **Copy**. It copies the number as shown, but without commas. This is in
+Android 1.1.0 and later, and in development on iOS.
+
 In RPN mode, a reused result goes onto the stack; see
 [Calculate in RPN Mode](#calculate-in-rpn-mode).
 
@@ -541,8 +582,7 @@ In RPN mode, a reused result goes onto the stack; see
 RPN (reverse Polish notation) is an optional way to enter calculations.
 Instead of entering an expression and **=**, you put numbers onto a stack,
 and each operator uses the last two numbers. RPN mode is in Android 0.5.0
-and later and in iOS 1.0.0. The Windows app, itself in development, has it in
-every interface.
+and later, in iOS 1.0.0, and in every interface of Windows 0.1.1 and later.
 
 To turn it on, open the settings and set **Input mode** to
 **RPN (reverse Polish notation)**. On iOS and Android the change applies at
@@ -685,7 +725,7 @@ stack behind Y; the keypad interfaces do not show them.
 
 #### Type RPN Lines on Windows
 
-The Windows terminal interface and command line (in development) take RPN as
+The Windows terminal interface and command line take RPN as
 a typed line: numbers, operators, and words separated by spaces, such as
 `3 4 +`. The line runs from left to right when you press **Enter**.
 
@@ -861,18 +901,19 @@ so their last digit can differ between platforms.
 
 ## Settings and Preferences
 
-All platforms have the same three settings, and **Input mode** (in
-development). The Windows graphical window adds plain text export options.
-On iOS and Android, each change takes effect as soon as you make it. On
-Windows, changes take effect when you click **OK**. Settings are kept between
-runs.
+All platforms have the same three settings, and **Input mode** and
+**Commas in numbers** (in development on iOS). The Windows graphical
+window adds plain text export options. On iOS and Android, each change takes
+effect as soon as you make it. On Windows, changes take effect when you click
+**OK**. Settings are kept between runs.
 
 | Setting | Default | Accepted values | How to change it |
 | --- | --- | --- | --- |
 | **Decimal places** | Full precision | **Full precision**, or 0 through 6 | Settings on each platform |
+| **Commas in numbers** (in development on iOS) | On | On or off | Settings on each platform |
 | **Appearance** | System | **System**, **Light**, or **Dark** | Settings on each platform |
 | Maximum history entries | 1,000 | 1 through 10,000, or **Unlimited** | Settings on each platform |
-| **Input mode** (in development) | Algebraic | **Algebraic** or **RPN (reverse Polish notation)** | Settings on each platform |
+| **Input mode** | Algebraic | **Algebraic** or **RPN (reverse Polish notation)** | Settings on each platform |
 | **Plain text export (.txt)** | Local date headings and 24-hour times to the minute | Choose a zone, date order, clock style, seconds, and UTC offsets | Windows graphical Settings |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/settings.py [Settings] -->
@@ -891,6 +932,17 @@ runs.
 <!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [formatResult] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
 
+- **Commas in numbers** separates thousands with commas, so `1234567.89` shows
+  as `1,234,567.89`. Commas appear while you type, in results, and in the
+  history. They are on screen only: saved, copied, and exported numbers stay
+  plain, and so does the output of the Windows command line. Numbers in
+  scientific notation have no commas. This setting is in Android 1.1.0 and
+  later, in Windows 0.2.0 and later, and in development on iOS.
+
+<!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [group_thousands, group_numbers_in_text] -->
+<!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/Formatting.swift [Formatting.groupThousands, Formatting.groupNumbers] -->
+<!-- Verified from: platform/android/app/src/main/java/com/plaintxtoffice/fincalc/domains/calc/Formatting.kt [groupDigits] -->
+
 - **Appearance** chooses light or dark colors. **System**, the default,
   follows the light or dark setting of Windows or the device, and changes
   with it while the app is open.
@@ -900,7 +952,7 @@ runs.
 - **Input mode** chooses algebraic entry or RPN; see
   [Calculate in RPN Mode](#calculate-in-rpn-mode). Changing it clears the
   number being entered and the stack. History is kept. It is in Android
-  0.5.0 and later and in iOS 1.0.0; the Windows app is in development.
+  0.5.0 and later, in iOS 1.0.0, and in Windows 0.1.1 and later.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/formatting.py [format_result] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/ui/gui/dialogs/settings_dialog.py [SettingsDialog, INPUT_MODE_EXPLANATION] -->
@@ -917,7 +969,8 @@ runs.
 1. Open the settings: **Edit** > **Settings...** in the Windows graphical
    window, or the **Settings** button (gear icon) on iOS and Android.
 1. Choose **Decimal places** and **Appearance**.
-1. Choose **Input mode** (in development): **Algebraic** or
+1. Turn **Commas in numbers** (in development on iOS) on or off.
+1. Choose **Input mode**: **Algebraic** or
    **RPN (reverse Polish notation)**. On iOS, it is under **Input**.
 1. Turn on **Unlimited**, or turn it off and enter the maximum number of
    history entries.
@@ -968,7 +1021,8 @@ only with `--rpn`.
 
 You can export your saved history as a CSV file on every platform.
 PlainTextFinCalc cannot import history or other files. Exports always contain
-full-precision results, whatever the **Decimal places** setting.
+full-precision results without commas, whatever the **Decimal places** and
+**Commas in numbers** settings.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/history_export.py [write_history_csv] -->
 <!-- Verified from: platform/ios/PlainTextFinCalc/Adapters/HistoryExport.swift [formatCSV] -->
@@ -1005,7 +1059,7 @@ app. Choose **End Session** to return to the full history. CSV export and
 
 | Platform | Command | Where you choose the location | Suggested name |
 | --- | --- | --- | --- |
-| Windows graphical window | **File** > **Export History...** | The **Export History** dialog, starting in the `exports` folder; click **Save** | `history.csv` |
+| Windows graphical window | **File** > **Export History...** | The **Export History** dialog, starting in the `exports` folder; click **Save** | `plain-text-fin-calc-history.csv` (`history.csv` in 0.1.1 and earlier) |
 | iOS | **History** menu > **Export CSV** | The share sheet, which can also send the file | `plain-text-fin-calc-history.csv` |
 | Android | **History** > **Export CSV** | Android's file picker | `plain-text-fin-calc-history.csv` |
 
@@ -1034,7 +1088,7 @@ first.
 | `timestamp` | When the calculation was made, as an ISO 8601 date and time in UTC. |
 | `expression` | The expression as shown in the history. |
 | `result` | The full-precision result. |
-| `rpn_input` | In Android 0.5.0 and later; not in iOS 1.0.0, and the Windows app is in development. The keys of a calculation made in RPN mode, such as `3 ENTER 4 +`. Empty for calculations made in algebraic entry. |
+| `rpn_input` | In Android 0.5.0 and later, in iOS 1.0.0, and in Windows 0.1.1 and later. The keys of a calculation made in RPN mode, such as `3 ENTER 4 +`. Empty for calculations made in algebraic entry. |
 
 A field that contains a comma, quotation mark, or line break is enclosed in
 quotation marks. Example from Windows:
@@ -1077,7 +1131,7 @@ The details differ by platform:
 
 | Platform | Columns | Timestamp example | Line endings |
 | --- | --- | --- | --- |
-| Windows | `timestamp`, `expression`, `result`, plus `rpn_input` (in development) | `2026-10-25T14:03:07.512345+00:00` | CRLF |
+| Windows | `timestamp`, `expression`, `result`, plus `rpn_input` | `2026-10-25T14:03:07.512345+00:00` | CRLF |
 | iOS | The same | `2026-10-25T14:03:07Z` | CRLF |
 | Android | The same | `2026-10-25T14:03:07.512Z` (fraction length varies) | LF |
 
@@ -1089,7 +1143,8 @@ The details differ by platform:
 
 1. In the graphical window, choose **File** > **Export History...**.
 1. Select **Plain Text History (*.txt)** as the file type, choose a name and
-   location, and click **Save**.
+   location, and click **Save**. From 0.2.0, the suggested name is
+   `plain-text-fin-calc-history.txt`.
 
 The file contains the entire history, oldest first. To change its layout, open
 **Edit** > **Settings...** and find **Plain text export (.txt)**.
@@ -1118,7 +1173,7 @@ and 24-hour times to the minute:
 Results use full saved precision. Exporting an empty history creates an empty
 file.
 
-A calculation made in RPN mode (in development) is followed by a line that
+A calculation made in RPN mode is followed by a line that
 starts with `RPN input:` and lists its keys, in the same form as the
 `rpn_input` column described in
 [Read the Exported CSV File](#read-the-exported-csv-file). The line has no
@@ -1154,7 +1209,7 @@ Run from `platform/windows/` as
 | `--tui` | None | Opens the terminal interface. |
 | `--cli` | None, or a command | Alone, opens the persistent calculator prompt. With a command, runs it once. |
 | `calculate EXPRESSION` | A quoted expression | Prints the result, rounded to **Decimal places**, and saves it to history. |
-| `calculate --rpn LINE` | A quoted RPN line, such as `"3 4 +"` | In development. Runs the line on an empty stack, prints the last number on the stack, rounded to **Decimal places**, and saves each calculation to history. See [Type RPN Lines on Windows](#type-rpn-lines-on-windows). |
+| `calculate --rpn LINE` | A quoted RPN line, such as `"3 4 +"` | Runs the line on an empty stack, prints the last number on the stack, rounded to **Decimal places**, and saves each calculation to history. See [Type RPN Lines on Windows](#type-rpn-lines-on-windows). |
 | `history` | None | Prints saved history without changing it. |
 | `--help` | None | Shows help for PlainTextFinCalc or for the command it follows. |
 | `--` | Placed before an expression | Lets an expression start with a minus sign. |
@@ -1201,6 +1256,7 @@ fin-calc> config decimal_places 4
 fin-calc> config decimal_places full
 fin-calc> config max_history_entries 500
 fin-calc> config max_history_entries unlimited
+fin-calc> config commas_in_numbers off
 fin-calc> config theme light
 fin-calc> config input_mode rpn
 fin-calc rpn> config input_mode algebraic
@@ -1208,11 +1264,13 @@ fin-calc rpn> config input_mode algebraic
 
 Decimal places accepts 0 through 6 or `full`. It changes displayed results
 and history immediately, while calculations and saved results keep full
-precision. Input mode (in development) accepts `algebraic` or `rpn`; another
+precision. Input mode accepts `algebraic` or `rpn`; another
 value shows `Error: Input mode must be one of: algebraic, rpn.` It takes
 effect on the next line, changes the prompt to `fin-calc rpn>` in RPN mode,
 and clears the stack; see
-[Type RPN Lines on Windows](#type-rpn-lines-on-windows). History limits
+[Type RPN Lines on Windows](#type-rpn-lines-on-windows). Commas in numbers (in
+0.2.0 and later) accepts `on` or `off` and affects the graphical and terminal
+interfaces; the command line's own output stays plain. History limits
 accept 1 through 10,000 or `unlimited` and take
 effect on the next calculation or restart. A limit that would discard older
 entries asks for confirmation; pressing **Enter** keeps the previous setting.
@@ -1252,6 +1310,7 @@ have the command.
 | Open the website, terms of service, or user manual | **Help** > **About...** | **Settings** > **About** | **Settings** > **About** |
 | Place a history result in the expression | Click the line | Tap the line, or touch and hold it and choose **Use Result** | Tap the line |
 | Copy a full-precision history result | — | Touch and hold the line and choose **Copy Result** | — |
+| Copy the number on the display, without commas (in development) | — | Touch and hold the display and choose **Copy** | Touch and hold the display and choose **Copy** |
 | Close the program | **File** > **Exit** | — | — |
 
 On iOS and Android, **Send Feedback** opens a screen with **Report a Bug**,
@@ -1301,19 +1360,22 @@ keys:
 | --- | --- |
 | **0**–**9**, **.**, **+**, **-**, **\***, **/**, **^**, **(**, **)** | Enters that key. |
 | **L** | Enters `log`. |
-| **Enter** or **Return** (Windows), **Return** (iOS) | Evaluates the expression. |
+| **Enter** or **Return** (Windows), **Return** (iOS) | Evaluates the expression. On iOS, **=** and the number pad's **Enter** do too (in development). |
 | **Esc** | Clears the expression. |
-| **Backspace** (Windows), **Delete** (iOS) | Deletes the last character. |
+| **Backspace** (Windows), **Delete** (iOS) | Deletes the last character. On iOS, hold **Delete** to keep deleting (in development). |
 
 In the Windows terminal interface, **Enter** calculates and saves the entry,
 **Esc** clears the entry field, and **Ctrl+Q** quits. The **±** key has no
 keyboard shortcut. PlainTextFinCalc for Android has no keyboard shortcuts.
 
-In RPN mode on iOS (in development), **Return** is **ENTER**, **Esc** is
+On iPad, iOS 1.0.0 may ignore a hardware keyboard until you select the number on
+the display. A fix is in development.
+
+In RPN mode on iOS, **Return** is **ENTER**, **Esc** is
 **C**, and **Delete** is **⌫**. The digit, **.**, operator, and **L** keys
 work as their keypad keys, and **(** and **)** do nothing.
 
-In RPN mode in the Windows graphical window (in development), the keys are:
+In RPN mode in the Windows graphical window, the keys are:
 
 | Key | What it does in RPN mode |
 | --- | --- |
@@ -1378,14 +1440,16 @@ These are inside a data folder that depends on how you run PlainTextFinCalc:
 | How you run PlainTextFinCalc | Data folder |
 | --- | --- |
 | From the project folder | `platform/windows/` |
-| Packaged program | `%LOCALAPPDATA%/fin-calc/` |
+| Installed from GitHub | `%LOCALAPPDATA%/fin-calc/` |
+| Installed from the Microsoft Store | `%LOCALAPPDATA%/Packages/PlainTxtOffice.PlainTextFinCalc_q290q21jphdht/LocalCache/Local/fin-calc/` |
 
 Builds before 2026-10-28 used `%LOCALAPPDATA%/Fin Calc/`. The program renames
 that folder to the new name on first launch when the new folder does not exist
 yet.
 
-The graphical window, terminal interface, and command line share the same
-files.
+The graphical window, terminal interface, and command line of one copy share
+the same files. Windows deletes the Microsoft Store copy's folder when you
+uninstall that copy, so export your history first if you want to keep it.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/path_handler.py [ROOT_DIR, DATA_DIR, HISTORY_FILE, SETTINGS_FILE, EXPORTS_DIR, LOGS_DIR, USER_DATA_DIR] -->
 <!-- Verified from: platform/windows/plain_text_fin_calc/config/storage.py [select_storage] -->
@@ -1418,7 +1482,8 @@ the file at the next save.
     "seconds": false,
     "utc_offset": false
   },
-  "input_mode": "algebraic"
+  "input_mode": "algebraic",
+  "commas_in_numbers": true
 }
 ```
 
@@ -1428,7 +1493,8 @@ the file at the next save.
 | `theme` | No | `"system"`, `"light"`, or `"dark"`. A missing or other value means system, which follows Windows. |
 | `max_history_entries` | No | `null` for unlimited, or a whole number from 1 to 10,000. Larger numbers are treated as 10,000; a missing or other value means 1,000. |
 | `text_tape` | No | The example shows the defaults. Use `local`, `UTC`, or a named time zone. Supported date formats are `YYYY-MM-DD`, `MM/DD/YYYY`, and `DD/MM/YYYY`. Each missing or invalid option uses its own default. |
-| `input_mode` | No | `"algebraic"` or `"rpn"` (in development). A missing or other value means algebraic. |
+| `input_mode` | No | `"algebraic"` or `"rpn"`. A missing or other value means algebraic. |
+| `commas_in_numbers` | No | `true` or `false`, in 0.2.0 and later. A missing or other value means `true`. |
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/adapters/settings_store.py [load_settings, _read_optional_bounded_int, _read_history_cap, _read_theme, _read_input_mode] -->
 
@@ -1449,7 +1515,7 @@ the file at the next save.
 | `expression` | Yes | The expression text shown in the history. |
 | `result` | Yes | The result as text. |
 | `timestamp` | Yes | An ISO 8601 date and time. |
-| `rpn_input` | No | The keys of a calculation made in RPN mode (in development), such as `"3 ENTER 4 +"`. It is saved only for those calculations; leave it out for others. |
+| `rpn_input` | No | The keys of a calculation made in RPN mode, such as `"3 ENTER 4 +"`. It is saved only for those calculations; leave it out for others. |
 
 If any entry is missing a required field or has an unreadable timestamp,
 PlainTextFinCalc ignores the whole file and starts with empty history. An
@@ -1480,9 +1546,9 @@ you can open.
 | An expression starting with `-` is treated as an option on the Windows command line | The minus sign looks like an option. | Put `--` before the expression, as in `calculate -- "-2 ^ 2"`. |
 | `Invalid input at character` appears | A typed expression contains an unsupported character, such as `x` or `,`. | Use only numbers, `+`, `-`, `*`, `/`, `^`, parentheses, and `log`. |
 | `Invalid input:` and a key appear | The key does not fit at that point in the expression. | See [Enter and Evaluate an Expression](#enter-and-evaluate-an-expression). |
-| `Too few operands` appears in RPN mode (in development) | The key or operator needs more numbers than the stack holds. | Enter the missing number first. See [Calculate in RPN Mode](#calculate-in-rpn-mode). |
+| `Too few operands` appears in RPN mode | The key or operator needs more numbers than the stack holds. | Enter the missing number first. See [Calculate in RPN Mode](#calculate-in-rpn-mode). |
 | The **=**, **(**, and **)** keys are missing | **Input mode** is set to **RPN (reverse Polish notation)**. | Use RPN entry, or set **Input mode** to **Algebraic** in the settings. |
-| An expression such as `3 + 4` or `3+4` typed in the Windows terminal interface or at the prompt shows `Too few operands` or `Invalid input:` | **Input mode** is set to RPN (in development), so the line is read as RPN. The prompt then reads `fin-calc rpn>`. | Type an RPN line such as `3 4 +`, or switch back: type `config input_mode algebraic` at the prompt, or change **Input mode** in the graphical window and restart the terminal interface. |
+| An expression such as `3 + 4` or `3+4` typed in the Windows terminal interface or at the prompt shows `Too few operands` or `Invalid input:` | **Input mode** is set to RPN, so the line is read as RPN. The prompt then reads `fin-calc rpn>`. | Type an RPN line such as `3 4 +`, or switch back: type `config input_mode algebraic` at the prompt, or change **Input mode** in the graphical window and restart the terminal interface. |
 | `Result out of range` appears | The result is too large or too small for the platform. | See [Understand Precision and Limits](#understand-precision-and-limits). |
 | Saved history is empty after starting | The history file could not be read. | On Windows, check `data/history.json` against [Edit the Windows Data Files](#edit-the-windows-data-files) before your next calculation overwrites it. |
 | Settings returned to their defaults | The settings file was missing or had invalid values. | Choose your settings again. |
@@ -1581,8 +1647,8 @@ Each platform computes logarithms and fractional powers its own way, so the
 
 Yes. On the same device, both use the same decimal arithmetic, so a
 calculation made in RPN mode gives the same full-precision result as the same
-calculation in algebraic entry. RPN mode is in Android 0.5.0 and later and
-in development on iOS and Windows; it is not in iOS 1.0.0.
+calculation in algebraic entry. RPN mode is in Android 0.5.0 and later, in
+iOS 1.0.0, and in Windows 0.1.1 and later.
 
 <!-- Verified from: platform/windows/plain_text_fin_calc/domains/calc/rpn_stack.py [result_string] -->
 <!-- Verified from: platform/ios/PlainTextFinCalc/Domains/Calc/RpnStack.swift [RpnStack] -->

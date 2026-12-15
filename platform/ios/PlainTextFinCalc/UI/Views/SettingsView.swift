@@ -44,12 +44,15 @@ struct SettingsView: View {
                             Text("\(places)").tag(Int?.some(places))
                         }
                     }
+                    Toggle("Commas in numbers", isOn: $draft.thousandsCommas)
+                        .accessibilityIdentifier("thousandsCommasToggle")
                 } header: {
                     Text("Result display")
                 } footer: {
                     Text(
                         "Applies to results shown in the calculator and history. "
-                            + "Display rounding does not change saved results or later calculations.",
+                            + "Display rounding does not change saved results or later calculations. "
+                            + "Commas appear on screen only. Copied and exported numbers stay plain.",
                     )
                 }
                 Section {

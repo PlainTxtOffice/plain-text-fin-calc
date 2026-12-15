@@ -34,6 +34,11 @@ class LinksTest {
     }
 
     @Test
+    fun bugReportHintUsesTheSharedWording() {
+        assertEquals("For a bug, please include what you did and what happened.", BUG_REPORT_HINT)
+    }
+
+    @Test
     fun webFormIsTheFeedbackPage() {
         assertEquals("https://plaintxtoffice.com/feedback/", FEEDBACK_FORM_URL)
     }

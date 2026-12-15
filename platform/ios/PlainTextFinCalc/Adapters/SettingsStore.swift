@@ -60,6 +60,7 @@ private struct SettingsRecord: Codable {
 
     private enum Key: String, CodingKey {
         case decimalPlaces = "decimal_places"
+        case thousandsCommas = "thousands_commas"
         case theme
         case maxHistoryEntries = "max_history_entries"
         case inputMode = "input_mode"
@@ -86,6 +87,9 @@ private struct SettingsRecord: Codable {
                 minimum: 0,
                 maximum: Formatting.maxDecimalPlaces,
             ),
+            // A file saved before the setting existed has no key: on.
+            thousandsCommas: (try? container.decode(Bool.self, forKey: .thousandsCommas))
+                ?? defaults.thousandsCommas,
             theme: theme ?? defaults.theme,
             maxHistoryEntries: Self.readHistoryCap(container),
             inputMode: inputMode ?? defaults.inputMode,
@@ -96,6 +100,7 @@ private struct SettingsRecord: Codable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: Key.self)
         try container.encode(settings.decimalPlaces, forKey: .decimalPlaces)
+        try container.encode(settings.thousandsCommas, forKey: .thousandsCommas)
         try container.encode(settings.theme.rawValue, forKey: .theme)
         try container.encode(
             settings.maxHistoryEntries,

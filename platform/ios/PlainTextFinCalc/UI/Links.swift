@@ -40,6 +40,9 @@ enum FeedbackKind: CaseIterable {
 
 /// Builds the feedback email draft; the sender can see and delete all of it.
 enum Feedback {
+    /// The hint the Plain Text Office apps show above Report a Bug.
+    static let bugReportHint = "For a bug, please include what you did and what happened."
+
     /// Lines under the writer's message that tell support which app
     /// version and build, system version, and device a report is about.
     /// Calculations and history are never included.
